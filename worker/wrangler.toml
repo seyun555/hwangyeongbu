@@ -1,0 +1,14 @@
+name = "hwangyeongbu"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# 기록 저장소. `npx wrangler kv namespace create hwangyeongbu-data`로 만든 id예요.
+[[kv_namespaces]]
+binding = "DATA"
+id = "ea6c8570b76b4667bd08ade7b7d2863a"
+
+[vars]
+# 깃허브 페이지 주소. 비워두면 어디서든 접속 가능.
+ALLOWED_ORIGIN = "https://seyun555.github.io"
+# 사용할 Claude 모델. 비용을 줄이려면 "claude-sonnet-5-5"로 바꾸세요.
+MODEL = "claude-opus-5-5"
