@@ -135,9 +135,9 @@ body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px
       <h3 style="margin-top:0">서버 연결 <span id="srv-state" class="srv-state"></span></h3>
       <p class="note">연결하면 기록이 서버에 저장돼서 아이폰과 컴퓨터에서 같은 기록을 볼 수 있고, 식물 사진 진단도 쓸 수 있어요. 연결 전에는 이 기기에만 저장돼요.</p>
       <label for="srv-url">서버 주소</label>
-      <input type="url" id="srv-url" placeholder="https://hwangyeongbu.○○○.workers.dev" autocomplete="off">
+      <input type="url" id="srv-url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://hwangyeongbu.○○○.workers.dev" autocomplete="off">
       <label for="srv-pass">앱 비밀번호</label>
-      <input type="password" id="srv-pass" placeholder="wrangler secret put APP_PASSWORD로 정한 값" autocomplete="current-password">
+      <input type="password" id="srv-pass" placeholder="wrangler secret put APP_PASSWORD로 정한 값" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="ctrls"><button class="primary" id="srv-save">연결</button><button id="srv-off" hidden>연결 끊기</button></div>
       <p id="srv-st" class="note" role="status"></p>
       <h3>기록 가져오기</h3>
@@ -786,7 +786,7 @@ function renderServer(){
   banner(c ? "" : "아직 서버에 연결하지 않아 기록이 이 기기에만 저장돼요. ‘설정’ 탭에서 연결해 주세요.");
 }
 $("#srv-save").onclick = async () => {
-  const url = $("#srv-url").value.trim().replace(/\/+$/,""), pass = $("#srv-pass").value || serverCfg()?.pass || "";
+  const url = $("#srv-url").value.trim().replace(/\/+$/,""), pass = $("#srv-pass").value.trim() || serverCfg()?.pass || "";
   const st = $("#srv-st");
   if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(url)){ st.textContent = "서버 주소는 https://로 시작해야 해요."; return; }
   if (!pass){ st.textContent = "앱 비밀번호를 넣어 주세요."; return; }
