@@ -35,6 +35,14 @@ npx wrangler secret put APP_PASSWORD
 2. Safari **공유 → 홈 화면에 추가**. 홈 화면 앱은 Safari와 저장 공간이 따로라 처음 한 번 다시 연결합니다.
 3. 컴퓨터 등 다른 기기도 연결만 하면 같은 기록을 봅니다.
 
+## 아침 알림
+
+매일 한국 시간 아침 8시(`worker/wrangler.toml`의 `crons = ["0 23 * * *"]`, UTC 23시)에 서버가 오늘 할 살림과 물 줄 식물을 계산해서, 하나라도 있으면 알림을 보냅니다.
+
+- 아이폰은 Safari에서 **공유 → 홈 화면에 추가**로 만든 아이콘으로 열어야 알림을 켤 수 있습니다.
+- 앱 **설정 → 아침 알림 → 알림 켜기**를 누르고 허용합니다. **테스트 알림**으로 바로 확인할 수 있습니다.
+- 알림 서명 키는 `VAPID_PUBLIC`(wrangler.toml)과 secret `VAPID_PRIVATE_JWK`에 있습니다.
+
 ## 요금
 
 - GitHub Pages, Cloudflare Workers와 KV는 무료 범위입니다.

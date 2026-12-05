@@ -1,6 +1,8 @@
 // 환경부 서버: 식물 사진 진단(Claude API)과 기록 저장을 맡는 Cloudflare Worker.
 // API 키와 앱 비밀번호는 코드에 넣지 않고 `wrangler secret put`으로 넣는다.
 import Anthropic from "@anthropic-ai/sdk";
+import { sendPush, type PushSubscriptionJSON, type VapidConfig } from "./push";
+import { dueToday, dueMessage, kstToday } from "./due";
 
 export interface Env {
   DATA: KVNamespace;
@@ -8,6 +10,47 @@ export interface Env {
   APP_PASSWORD: string;
   ALLOWED_ORIGIN?: string; // 예: https://myname.github.io (쉼표로 여러 개)
   MODEL?: string; // 기본 claude-opus-5-5
+  VAPID_PRIVATE_JWK?: string; // 알림 서명용 비공개 키 (secret)
+  VAPID_PUBLIC?: string; // 알림 공개 키 (base64url)
+  VAPID_SUBJECT?: string; // 알림 보내는 쪽 연락처 (앱 주소)
+}
+
+function vapid(env: Env): VapidConfig | null {
+  if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC) return null;
+  return { privateJwk: env.VAPID_PRIVATE_JWK, publicKey: env.VAPID_PUBLIC, subject: env.VAPID_SUBJECT || "https://example.com" };
+}
+
+async function subKey(endpoint: string): Promise<string> {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint)));
+  return "push:sub:" + [...h.slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** 모든 기기에 알림을 보내고, 끝난 구독(404/410)은 지운다. */
+async function broadcast(env: Env, title: string, body: string): Promise<{ sent: number; failed: number }> {
+  const v = vapid(env); if (!v) return { sent: 0, failed: 0 };
+  let sent = 0, failed = 0, cursor: string | undefined;
+  do {
+    const page = await env.DATA.list({ prefix: "push:sub:", cursor });
+    for (const k of page.keys) {
+      const sub = await env.DATA.get<PushSubscriptionJSON>(k.name, "json"); if (!sub) continue;
+      try {
+        const st = await sendPush(sub, { title, body, url: "./" }, v);
+        if (st === 404 || st === 410) await env.DATA.delete(k.name);
+        if (st >= 200 && st < 300) sent++; else failed++;
+      } catch { failed++; }
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return { sent, failed };
+}
+
+/** 매일 아침 8시(한국 시간): 오늘 할 일이 있을 때만 알린다. */
+async function morningAlert(env: Env, now = Date.now(), force = false): Promise<{ sent: number; failed: number; items: number }> {
+  const items = dueToday(await listDocs(env), kstToday(now));
+  if (!items.length && !force) return { sent: 0, failed: 0, items: 0 };
+  const title = items.length ? `오늘 할 일 ${items.length}개` : "환경부";
+  const body = items.length ? dueMessage(items) : "오늘은 할 일이 없어요. 알림은 잘 와요!";
+  return { ...(await broadcast(env, title, body)), items: items.length };
 }
 
 const DOC_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -160,6 +203,31 @@ export default {
       }
     }
 
+    if (url.pathname.startsWith("/api/push/")) {
+      const what = url.pathname.slice("/api/push/".length);
+      if (what === "key" && req.method === "GET") return json({ key: env.VAPID_PUBLIC || null }, 200, cors);
+      if (what === "subscribe" && req.method === "POST") {
+        let b: { subscription?: PushSubscriptionJSON };
+        try { b = (await req.json()) as typeof b; } catch { return json({ error: "bad_request", message: "JSON이 아니에요." }, 400, cors); }
+        const s = b.subscription;
+        if (!s || typeof s.endpoint !== "string" || !s.endpoint.startsWith("https://") || s.endpoint.length > 1000 || typeof s.keys?.p256dh !== "string" || typeof s.keys?.auth !== "string") {
+          return json({ error: "bad_request", message: "알림 구독 정보가 올바르지 않아요." }, 400, cors);
+        }
+        await env.DATA.put(await subKey(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }));
+        return json({ ok: true }, 200, cors);
+      }
+      if (what === "unsubscribe" && req.method === "POST") {
+        let b: { endpoint?: unknown };
+        try { b = (await req.json()) as typeof b; } catch { return json({ error: "bad_request", message: "JSON이 아니에요." }, 400, cors); }
+        if (typeof b.endpoint === "string") await env.DATA.delete(await subKey(b.endpoint));
+        return json({ ok: true }, 200, cors);
+      }
+      if (what === "test" && req.method === "POST") {
+        if (!vapid(env)) return json({ error: "no_vapid", message: "서버에 알림 키가 아직 없어요." }, 500, cors);
+        return json(await morningAlert(env, Date.now(), true), 200, cors);
+      }
+    }
+
     if (url.pathname === "/api/ai" && req.method === "POST") {
       let body: AiRequest;
       try { body = (await req.json()) as AiRequest; } catch { return json({ error: "bad_request", message: "JSON이 아니에요." }, 400, cors); }
@@ -168,5 +236,10 @@ export default {
     }
 
     return json({ error: "not_found" }, 404, cors);
+  },
+
+  // 매일 23:00 UTC = 한국 시간 아침 8시
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(morningAlert(env, event.scheduledTime));
   },
 } satisfies ExportedHandler<Env>;

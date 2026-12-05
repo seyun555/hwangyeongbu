@@ -6,6 +6,7 @@
 <title>환경부</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="환경부">
@@ -140,6 +141,10 @@ body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px
       <input type="password" id="srv-pass" placeholder="wrangler secret put APP_PASSWORD로 정한 값" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="ctrls"><button class="primary" id="srv-save">연결</button><button id="srv-off" hidden>연결 끊기</button></div>
       <p id="srv-st" class="note" role="status"></p>
+      <h3>아침 알림 <span id="push-state" class="srv-state"></span></h3>
+      <p class="note">매일 아침 8시에 오늘 할 일이 있으면 알려 드려요. 할 일이 없는 날은 조용해요.</p>
+      <p id="push-note" class="note" role="status"></p>
+      <div class="ctrls"><button class="primary" id="push-on">알림 켜기</button><button id="push-test" hidden>테스트 알림</button></div>
       <h3>기록 가져오기</h3>
       <p class="note">예전 환경부에서 내보낸 기록 파일(.json)을 고르면 지금 기록에 합쳐요. 같은 항목은 파일 내용으로 바뀌어요.</p>
       <label class="btn" for="imp-file" style="align-self:flex-start">파일 고르기</label>
@@ -796,9 +801,9 @@ $("#srv-save").onclick = async () => {
   try { await api("/api/data"); }
   catch(e){ try { prev ? localStorage.setItem(SRV, prev) : localStorage.removeItem(SRV); } catch {} st.textContent = e?.code==="unauthorized" ? "비밀번호가 맞지 않아요." : (e?.message || "연결하지 못했어요."); renderServer(); return; }
   $("#srv-pass").value = ""; st.textContent = "연결했어요. 기록을 불러오는 중…";
-  await loadRemote(true); renderServer(); st.textContent = "연결했어요.";
+  await loadRemote(true); renderServer(); renderPush(); st.textContent = "연결했어요.";
 };
-$("#srv-off").onclick = () => { try { localStorage.removeItem(SRV); } catch {} renderServer(); $("#srv-st").textContent = "연결을 끊었어요. 이 기기에 있는 기록은 그대로 남아 있어요."; };
+$("#srv-off").onclick = () => { try { localStorage.removeItem(SRV); } catch {} renderServer(); renderPush(); $("#srv-st").textContent = "연결을 끊었어요. 이 기기에 있는 기록은 그대로 남아 있어요."; };
 $("#imp-file").addEventListener("change", async e => {
   const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
   const st = $("#imp-st");
@@ -817,6 +822,55 @@ $("#imp-file").addEventListener("change", async e => {
   st.textContent = `기록 ${n}개를 가져왔어요.`;
 });
 
+/* ---------- push notifications ---------- */
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function b64ToU8(s){ const b = atob(s.replace(/-/g,"+").replace(/_/g,"/") + "===".slice((s.length+3)%4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+async function currentSub(){ if (!pushSupported()) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+async function renderPush(){
+  const st = $("#push-state"), note = $("#push-note"), on = $("#push-on"), test = $("#push-test");
+  if (!serverCfg()){ st.textContent = ""; note.textContent = "서버를 먼저 연결해야 알림을 쓸 수 있어요."; on.hidden = true; test.hidden = true; return; }
+  if (!pushSupported()){
+    on.hidden = true; test.hidden = true; st.textContent = "";
+    note.textContent = isIOS() && !isStandalone() ? "아이폰은 Safari에서 공유 → 홈 화면에 추가로 만든 아이콘으로 열어야 알림을 켤 수 있어요." : "이 브라우저는 알림을 지원하지 않아요.";
+    return;
+  }
+  on.hidden = false;
+  const sub = await currentSub().catch(()=>null);
+  const denied = Notification.permission === "denied";
+  st.textContent = sub ? "· 켜짐" : "· 꺼짐"; st.style.color = sub ? "var(--accent)" : "var(--muted)";
+  on.textContent = sub ? "알림 끄기" : "알림 켜기"; on.className = sub ? "" : "primary"; test.hidden = !sub;
+  note.textContent = denied ? "알림이 차단돼 있어요. 아이폰 설정 → 알림 → 환경부에서 허용해 주세요." : sub ? "이 기기로 알림이 와요." : "알림 켜기를 누르고 허용을 눌러 주세요.";
+}
+$("#push-on").onclick = async () => {
+  const note = $("#push-note");
+  const existing = await currentSub().catch(()=>null);
+  if (existing){
+    try { await api("/api/push/unsubscribe", {method:"POST", body:JSON.stringify({endpoint:existing.endpoint})}); } catch {}
+    await existing.unsubscribe().catch(()=>{}); renderPush(); return;
+  }
+  // 아이폰은 누른 직후에 바로 권한을 물어봐야 창이 뜬다.
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted"){ renderPush(); return; }
+  note.textContent = "알림을 켜는 중…";
+  try {
+    const {key} = await api("/api/push/key");
+    if (!key) throw {message:"서버에 알림 키가 아직 없어요."};
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(key)});
+    await api("/api/push/subscribe", {method:"POST", body:JSON.stringify({subscription:sub.toJSON()})});
+    toast("알림을 켰어요");
+  } catch(e){ note.textContent = "알림을 켜지 못했어요: "+(e?.message||e?.code||e); return; }
+  renderPush();
+};
+$("#push-test").onclick = async () => {
+  const note = $("#push-note"); note.textContent = "보내는 중…";
+  try { const r = await api("/api/push/test", {method:"POST"}); note.textContent = r.sent ? `지금 기준 할 일 ${r.items}개로 ${r.sent}대 기기에 보냈어요. 몇 초 안에 와요.` : "보낼 기기를 찾지 못했어요. 알림을 껐다가 다시 켜 주세요."; }
+  catch(e){ note.textContent = "보내지 못했어요: "+(e?.message||e?.code||""); }
+};
+
 /* ---------- boot ---------- */
 renderChoreForm(); renderChoreNotes(); render(); showTab();
 lsLoad();
@@ -824,7 +878,7 @@ state.db = localDb; state.sample = serverSample; state.canImages = true;
 localDb.collection("chores").onSnapshot(s => { state.chores = Object.fromEntries(s.docs.map(d=>[d.id, {...d.data()}])); render(); });
 localDb.collection("plants").onSnapshot(s => { state.plants = s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(a.created||"").localeCompare(b.created||"")); render(); });
 localDb.collection("plantChecks").onSnapshot(s => { state.checks = s.docs.map(d=>({id:d.id, ...d.data()})); });
-renderServer();
+renderServer(); renderPush();
 loadRemote(true);
 </script>
 </body>

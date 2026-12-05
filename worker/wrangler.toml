@@ -12,3 +12,10 @@ id = "ea6c8570b76b4667bd08ade7b7d2863a"
 ALLOWED_ORIGIN = "https://seyun555.github.io"
 # 사용할 Claude 모델. 비용을 줄이려면 "claude-sonnet-5-5"로 바꾸세요.
 MODEL = "claude-opus-5-5"
+# 알림 공개 키 (비공개 키는 secret VAPID_PRIVATE_JWK)
+VAPID_PUBLIC = "BN1I4hj2rwUHNc5UCrBWGWvetXW0ybGK-MSqJScMtlbmDnK6S6jbOSmP_iEyRQ405vdWTOt4DQjas5bY__-Poco"
+VAPID_SUBJECT = "https://seyun555.github.io/hwangyeongbu/"
+
+# 매일 한국 시간 아침 8시(UTC 23:00)에 오늘 할 일을 알린다.
+[triggers]
+crons = ["0 23 * * *"]
