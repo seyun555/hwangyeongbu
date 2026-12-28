@@ -12,142 +12,158 @@
 <meta name="apple-mobile-web-app-title" content="환경부">
 <meta name="theme-color" content="#ffffff">
 <style>
-/* Layout: one narrow column like a fridge checklist; sticky tab bar; status encoded by a coloured stamp on each row. White + blue, Apple system font */
-:root{
-  --bg:#ffffff; --surface:#ffffff; --ink:#14284b; --muted:#5d6b85; --line:#dbe4f3;
-  --accent:#1f5fd6; --accent-soft:#e8f0fe; --leaf:#3b82f6;
-  --due:#b7791f; --due-soft:#fdf3e1; --over:#c2372d; --over-soft:#fde6e3; --ok:#1f5fd6;
-  --font-display:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "AppleGothic", "Malgun Gothic", sans-serif;
-  --font-body:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "AppleGothic", "Malgun Gothic", sans-serif;
-  --r:12px;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1526; --surface:#15203a; --ink:#e6eeff; --muted:#9aabc9; --line:#26355a;
-  --accent:#6ea2ff; --accent-soft:#1a2d55; --leaf:#5b9bff;
-  --due:#e3b050; --due-soft:#3a2f1a; --over:#ef8a7f; --over-soft:#3d2220; --ok:#6ea2ff; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0d1526; --surface:#15203a; --ink:#e6eeff; --muted:#9aabc9; --line:#26355a;
-  --accent:#6ea2ff; --accent-soft:#1a2d55; --leaf:#5b9bff;
-  --due:#e3b050; --due-soft:#3a2f1a; --over:#ef8a7f; --over-soft:#3d2220; --ok:#6ea2ff; color-scheme:dark}
+/* 책꽂이 앱 디자인 가이드를 따름: 틀은 흰색·검정·회색만, 색은 그림과 사진에만. 살림은 때가 가까울수록 윗칸 선반에 놓인다 */
+:root{--bg:#fff;--ink:#111;--muted:#8a8a8e;--read:#6b6b70;--soft:#f4f4f5;--line:#ececee;--danger:#c0392b;--side:20px;color-scheme:light;
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
-header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin:0;letter-spacing:-.02em;color:var(--accent)}
-h2,.sheet h3{font-weight:700;letter-spacing:-.01em}
-.today-date{color:var(--muted);font-variant-numeric:tabular-nums}
-nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;padding-block:12px;margin-top:8px;border-bottom:1px solid var(--line)}
-nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);padding:9px 6px;border-radius:8px;font-weight:500}
-nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
-nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-h2{font-family:var(--font-display);font-size:1.25rem;margin:26px 0 10px;text-wrap:balance}
-h2 small{font-family:var(--font-body);font-size:.85rem;color:var(--muted);font-weight:400;margin-left:6px}
-.note{color:var(--muted);font-size:.88rem}
-.banner{padding:10px 14px;border-radius:var(--r);background:var(--due-soft);color:var(--ink);font-size:.9rem;margin-top:14px}
-.list{display:flex;flex-direction:column;gap:8px}
-.row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.row .name{font-weight:600}
-.emo{display:inline-block;margin-right:6px;font-size:1.1em;line-height:1}
-.plant .ph{font-size:3rem}
-.row .meta{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;grid-column:1}
-.row .actions{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px;align-items:center}
-.stamp{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;letter-spacing:.02em}
-.s-over{background:var(--over-soft);color:var(--over)} .s-due{background:var(--due-soft);color:var(--due)} .s-ok{background:var(--accent-soft);color:var(--ok)} .s-none{background:var(--line);color:var(--muted)}
-.row.is-over{border-left:4px solid var(--over)} .row.is-due{border-left:4px solid var(--due)}
-button,.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-button.leaf{background:var(--leaf);border-color:var(--leaf);color:var(--surface)}
-button.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:7px 8px}
-button.danger{color:var(--over);border-color:var(--over)}
-button:disabled{opacity:.5;cursor:default}
-details.more{grid-column:1 / -1;margin-top:4px}
-details.more summary{cursor:pointer;color:var(--accent);font-size:.85rem;list-style:none}
-details.more summary::-webkit-details-marker{display:none}
-.detail{display:flex;flex-direction:column;gap:10px;padding-top:10px;font-size:.9rem}
-.detail ul{margin:0;padding-left:1.1em}
-.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-label.inline{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.85rem}
-select,input[type=date],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-textarea{width:100%;min-height:64px;resize:vertical}
-.hist{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
-.day{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:.78rem;min-height:64px;min-width:0}
-.day b{display:block;font-size:.8rem}
-.day.weekend{background:var(--accent-soft)}
-.day.today{outline:2px solid var(--ink)}
-.day .emos{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:6px;font-size:1.15rem;line-height:1.2}
-.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:18px;color:var(--muted);text-align:center}
-/* plants */
-.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.plant{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.plant .ph{aspect-ratio:4/3;max-width:100%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--leaf);font-family:var(--font-display);font-size:2rem}
-.plant .ph img{width:100%;height:100%;object-fit:cover}
-.plant .body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.plant .body .ctrls{margin-top:auto;padding-top:6px}
-.form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px}
-.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
-@media (max-width:460px){.form .two{grid-template-columns:1fr}.day{font-size:.7rem;padding:4px 2px}}
-/* overlay */
-.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .45);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
-.sheet{background:var(--bg);width:100%;max-width:680px;max-height:92%;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
-.sheet h3{font-family:var(--font-display);margin:0;font-size:1.2rem}
-.preview{max-width:100%;max-height:280px;border-radius:var(--r);object-fit:contain;align-self:flex-start}
-.result{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
-.result h4{margin:0;font-size:.9rem;color:var(--muted);font-weight:600}
-.result p{margin:0}
-.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.verdict div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.88rem}
-.verdict b{display:block}
-.checklog{display:flex;flex-direction:column;gap:8px}
-.checklog .item{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:.85rem}
-.checklog img{width:64px;height:64px;object-fit:cover;border-radius:6px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;z-index:30;font-size:.9rem}
-@media (prefers-reduced-motion:no-preference){.row,.plant{transition:border-color .2s}}
-body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.settings{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-.settings label{font-size:.9rem;font-weight:600}
-.settings input[type=url],.settings input[type=password]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.settings h3{margin:18px 0 0}
-.srv-state{font-weight:600}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);letter-spacing:-.01em;font-size:15px;line-height:1.5}
+body.locked{overflow:hidden}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3,h4,p,ul{margin:0;padding:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 env(safe-area-inset-right,0px) calc(60px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:max(14px,env(safe-area-inset-top,0px))}
+.top{display:flex;align-items:center;gap:10px;padding:0 var(--side);height:48px}
+.top h1{font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:1;margin-right:auto}
+.add{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;padding:0}
+.tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:10px var(--side) 6px}
+.tabs::-webkit-scrollbar,.sheet::-webkit-scrollbar,.picks::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;padding:10px 0;font-size:16px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink)}
+sup{font-size:11px;font-weight:500;margin-left:2px;color:var(--muted);vertical-align:5px;line-height:0}
+.sum{padding:4px var(--side) 0;font-size:13px;color:var(--read)}
+.banner{margin:8px var(--side) 0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:13px}
+.sheet .banner{margin:0}
+.sec{padding:0 var(--side);margin-top:34px}
+.sum+.sec{margin-top:26px}
+h2{font-size:17px;font-weight:700;margin-bottom:6px}
+.none{color:var(--read);padding:14px 0}.none b{color:var(--ink)}
+.cap{font-size:12px;color:var(--read)}
+
+.row{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);min-height:72px}
+.row:last-child{border-bottom:0}
+.row .open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border:0;background:none;padding:12px 0;text-align:left}
+.tile{flex:none;display:block;width:44px;height:48px;border-radius:2px;overflow:hidden;background:var(--soft)}
+.tile svg,.tile img,.photo svg,.photo img{width:100%;height:100%;display:block;object-fit:cover}
+.nm{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.sub{display:block;font-size:13px;color:var(--read);line-height:1.45}
+.sub b{color:var(--ink);font-weight:600}
+.check{flex:none;width:44px;height:44px;margin-right:-6px;border:0;background:none;display:grid;place-items:center;padding:0}
+.check i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #b9b9bf;color:transparent;display:grid;place-items:center}
+.check[aria-pressed=true] i{background:var(--ink);box-shadow:none;color:#fff}
+.done .nm{color:var(--muted);text-decoration:line-through}
+.when{flex:none;font-size:13px;color:var(--read);font-variant-numeric:tabular-nums}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px}
+.week div{text-align:center;font-size:12px;color:var(--read);min-width:0}
+.week b{display:grid;place-items:center;width:30px;height:30px;margin:2px auto 6px;border-radius:50%;font-size:15px;font-weight:600;color:var(--ink)}
+.week .now b{background:var(--soft)}
+.week .tile{display:inline-block;width:20px;height:22px;margin:0 1px 2px;vertical-align:top}
+
+/* 선반 */
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);row-gap:18px;margin-top:10px}
+.obj{border:0;background:none;padding:0;min-width:0;display:flex;flex-direction:column}
+.stand{height:96px;width:100%;background:var(--soft);border-bottom:2px solid var(--ink);display:flex;align-items:flex-end;justify-content:center}
+.stand>span{max-width:96%;transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.obj:active .stand>span{transform:translateY(-8px)}
+.stand svg{display:block;width:100%}
+.on{font-size:12px;color:var(--read);line-height:1.35;padding:7px 3px 0;width:100%;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.on b{display:block;color:var(--ink);font-weight:600}
+
+.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:28px 16px}
+.plant{border:0;background:none;padding:0;text-align:left;min-width:0}
+.photo{display:block;aspect-ratio:4/5;border-radius:2px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.12);margin-bottom:12px}
+
+.primary{border:0;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;min-height:48px}
+.ghost{display:inline-block;border:0;background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:600;min-height:44px;cursor:pointer;text-align:center}
+.primary:disabled,.ghost:disabled{opacity:.4;cursor:default}
+.danger{border:0;background:none;color:var(--danger);padding:12px 0;text-align:left}
+.chip{display:inline-block;font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:5px 11px;margin:0 4px 4px 0}
+.note{font-size:13px;color:var(--read)}
+
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0;background:var(--bg);border-radius:24px 24px 0 0;padding:6px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s cubic-bezier(.2,.8,.3,1)}
+.stack,.sheet form{display:flex;flex-direction:column;gap:22px}
+@keyframes up{from{transform:translateY(100%)}}
+.grip-row{position:relative;height:44px;margin-bottom:4px}
+.grip{position:absolute;left:50%;top:6px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#dcdcdf}
+.close{position:absolute;right:-12px;top:0;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--read)}
+.sheet h3{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.3;overflow-wrap:anywhere}
+.sheet h4{font-size:13px;font-weight:600;margin:0 0 6px}
+.head{display:flex;gap:16px;align-items:center}
+.head h3{margin-bottom:10px}
+.head .tile{width:64px;height:84px}
+.head .tile.pic{width:96px;height:120px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.sheet li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line)}
+.sheet li:last-child{border:0}
+.body{font-size:15px;line-height:1.6}
+.btns{display:grid;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two>:only-child{grid-column:1/-1}
+.inline{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.field{display:block;font-size:13px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea{display:block;width:100%;min-width:0;margin-top:6px;border:0;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:16px;font-weight:400;min-height:48px;appearance:none;-webkit-appearance:none}
+.field textarea{min-height:96px;resize:vertical}
+.picks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:6px -20px 0;padding:4px 20px}
+.picks button{flex:none;border:0;background:none;padding:0;border-radius:3px}
+.picks button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.preview{max-width:100%;max-height:280px;border-radius:2px;object-fit:contain;align-self:flex-start}
+.log{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.log:last-child{border:0}
+
+.set{padding:20px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.set:last-child{border:0}
+.set h3{font-size:15px;font-weight:600}
+.set h3 span{font-weight:400;font-size:13px}
+.set .field,.set details{width:100%}
+.set summary{font-size:13px;font-weight:600;padding:8px 0;cursor:pointer}
+.set .fields{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;max-width:calc(100vw - 32px);width:max-content;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.obj:active .stand>span{transform:none}}
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <header class="top">
-    <h1>환경부</h1>
-    <div class="today-date" id="todayLabel"></div>
+  <header>
+    <div class="top"><h1>환경부</h1><button class="add" id="addBtn" data-act="add" aria-label="추가"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button></div>
+    <nav class="tabs" aria-label="메뉴">
+      <a href="#today" data-tab="today">오늘<sup id="n-today"></sup></a>
+      <a href="#chores" data-tab="chores">살림<sup id="n-chores"></sup></a>
+      <a href="#plants" data-tab="plants">식물<sup id="n-plants"></sup></a>
+      <a href="#settings" data-tab="settings">설정</a>
+    </nav>
   </header>
-  <nav class="tabs" aria-label="메뉴">
-    <a href="#today" data-tab="today">오늘</a>
-    <a href="#chores" data-tab="chores">살림 주기</a>
-    <a href="#plants" data-tab="plants">식물</a>
-    <a href="#settings" data-tab="settings">설정</a>
-  </nav>
   <div id="statusBanner" class="banner" hidden></div>
 
   <section id="view-today"></section>
-  <section id="view-chores" hidden><div id="choresDyn"></div><div id="choreFormWrap"></div><div id="choreNotes"></div></section>
+  <section id="view-chores" hidden></section>
   <section id="view-plants" hidden></section>
-  <section id="view-settings" hidden>
-    <div class="settings">
-      <h3 style="margin-top:0">서버 연결 <span id="srv-state" class="srv-state"></span></h3>
-      <p class="note">연결하면 기록이 서버에 저장돼서 아이폰과 컴퓨터에서 같은 기록을 볼 수 있고, 식물 사진 진단도 쓸 수 있어요. 연결 전에는 이 기기에만 저장돼요.</p>
-      <label for="srv-url">서버 주소</label>
-      <input type="url" id="srv-url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://hwangyeongbu.○○○.workers.dev" autocomplete="off">
-      <label for="srv-pass">앱 비밀번호</label>
-      <input type="password" id="srv-pass" placeholder="wrangler secret put APP_PASSWORD로 정한 값" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <div class="ctrls"><button class="primary" id="srv-save">연결</button><button id="srv-off" hidden>연결 끊기</button></div>
-      <p id="srv-st" class="note" role="status"></p>
-      <h3>아침 알림 <span id="push-state" class="srv-state"></span></h3>
-      <p class="note">매일 아침 8시에 오늘 할 일이 있으면 알려 드려요. 할 일이 없는 날은 조용해요.</p>
+  <section id="view-settings" class="sec" style="margin-top:6px" hidden>
+    <div class="set">
+      <div><h3>아침 알림 <span id="push-state"></span></h3>
+      <p class="note">매일 아침 8시에 오늘 할 일이 있으면 알려 드려요. 할 일이 없는 날은 조용해요.</p></div>
       <p id="push-note" class="note" role="status"></p>
-      <div class="ctrls"><button class="primary" id="push-on">알림 켜기</button><button id="push-test" hidden>테스트 알림</button></div>
-      <h3>기록 가져오기</h3>
-      <p class="note">예전 환경부에서 내보낸 기록 파일(.json)을 고르면 지금 기록에 합쳐요. 같은 항목은 파일 내용으로 바뀌어요.</p>
-      <label class="btn" for="imp-file" style="align-self:flex-start">파일 고르기</label>
+      <div class="ctrls"><button class="primary" id="push-on">알림 켜기</button><button class="ghost" id="push-test" hidden>테스트 알림 보내기</button></div>
+    </div>
+    <div class="set">
+      <div><h3>서버 연결 <span id="srv-state"></span></h3>
+      <p class="note">연결하면 아이폰과 컴퓨터에서 같은 기록을 보고, 식물 사진 진단도 쓸 수 있어요. 연결 전에는 이 기기에만 저장돼요.</p></div>
+      <details id="srv-more"><summary>주소와 비밀번호</summary><div class="fields">
+        <label class="field">서버 주소<input type="url" id="srv-url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://hwangyeongbu.○○○.workers.dev" autocomplete="off"></label>
+        <label class="field">앱 비밀번호<input type="password" id="srv-pass" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <div class="ctrls"><button class="primary" id="srv-save">서버에 연결하기</button><button class="ghost" id="srv-off" hidden>연결 끊기</button></div>
+      </div></details>
+      <p id="srv-st" class="note" role="status"></p>
+    </div>
+    <div class="set">
+      <div><h3>기록 가져오기</h3>
+      <p class="note">예전 환경부에서 내보낸 기록 파일(.json)을 지금 기록에 합쳐요. 같은 항목은 파일 내용으로 바뀌어요.</p></div>
+      <label class="ghost" for="imp-file">파일 고르기</label>
       <input type="file" id="imp-file" accept="application/json,.json" hidden>
       <p id="imp-st" class="note" role="status"></p>
     </div>
@@ -249,41 +265,99 @@ const serverSample = {
   },
 };
 
+/* ---------- drawings (160x200, floor at y=176) ---------- */
+const W="#fbfaf6",G="#8b959c",K="#3c3f44",sh=(d)=>`<path d="${d}" fill="rgba(0,0,0,.1)"/>`,ln=(d,c,w=4)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,rc=(x,y,w,h,r,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,ci=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const OBJ={
+ bath:ln("M122 112V74Q122 60 109 60Q98 60 98 72",G,7)+rc(91,72,14,6,2,G)+ci(44,104,11,W)+ci(62,98,14,W)+ci(80,105,10,W)+ci(52,80,5,W)+ci(72,72,4,W)+rc(42,166,10,12,3,G)+rc(108,166,10,12,3,G)+`<path d="M24 116H136L129 154Q126 171 110 171H50Q34 171 31 154Z" fill="${W}"/>`+sh("M29 143H131L129 154Q126 171 110 171H50Q34 171 31 154Z")+rc(17,110,126,11,5.5,"#e9e4d8"),
+ pot:ln("M62 74q-7-9 0-18t0-18M80 70q-7-9 0-18t0-18M98 74q-7-9 0-18t0-18",W,4)+rc(30,112,100,11,5.5,"#a5382a")+`<path d="M44 104H116V146Q116 158 104 158H56Q44 158 44 146Z" fill="#d9482f"/>`+sh("M44 136H116V146Q116 158 104 158H56Q44 158 44 146Z")+`<path d="M42 104Q46 84 80 84Q114 84 118 104Z" fill="#e8684f"/>`+rc(73,75,14,10,4,K)+rc(18,158,124,18,3,K)+ci(66,167,2.5,"#e8684f")+ci(80,167,2.5,G)+ci(94,167,2.5,G),
+ dish:rc(28,54,104,122,5,W)+rc(28,54,104,20,5,"#e2ddd0")+ci(40,64,3.5,"#5f7fb5")+rc(94,61,28,6,3,G)+rc(39,84,82,80,4,"#46587c")+[56,74,92].map(x=>`<ellipse cx="${x+4}" cy="121" rx="13" ry="25" fill="${W}"/><ellipse cx="${x+4}" cy="121" rx="7" ry="16" fill="#c9d6ea"/>`).join("")+ln("M44 148H116M50 148V138M68 148V138M86 148V138M104 148V138","#a9b7da",3),
+ quilt:rc(26,146,108,30,13,"#c96f80")+rc(30,120,100,28,13,W)+rc(26,94,108,28,13,"#de94a1")+ln("M112 101Q122 108 112 115M112 154Q122 161 112 168","#fbe9ec",3)+ln("M44 128V140M58 128V140M72 128V140","#de94a1",3)+`<path d="M44 72Q80 62 116 72Q122 83 116 94Q80 100 44 94Q38 83 44 72Z" fill="${W}"/>`+sh("M42 88Q80 96 118 88L116 94Q80 100 44 94Z"),
+ sponge:ci(50,96,11,W)+ci(72,82,15,W)+ci(98,98,9,W)+ci(104,72,6,W)+rc(26,108,108,24,7,"#4f8a5b")+rc(26,124,108,52,9,"#e9b52f")+sh("M26 160H134V167Q134 176 125 176H35Q26 176 26 167Z")+[[44,140,4],[62,150,5],[84,138,4],[102,152,5],[118,140,3]].map(a=>ci(...a,"#c48f1b")).join("")+ln("M38 116H122","#6da678",3),
+ wash:rc(34,46,92,130,6,W)+rc(34,46,92,24,6,"#e2dccd")+rc(44,54,28,8,3,G)+ci(110,58,6,K)+ci(80,118,34,G)+ci(80,118,26,"#33566f")+`<path d="M54 120Q67 111 80 120T106 120A26 26 0 0 1 54 120Z" fill="#7fb2cf"/>`+ci(70,108,4,W)+ci(88,104,3,W)+sh("M34 166H126V170Q126 176 120 176H40Q34 176 34 170Z"),
+ vac:ln("M112 38L64 164",G,7)+`<g transform="rotate(21 100 70)">${rc(90,44,21,62,8,"#d9482f")}${rc(90,78,21,28,6,"#f3c9b8")}</g>`+ln("M112 38Q130 40 126 58",K,8)+rc(30,160,66,16,6,K)+rc(38,164,50,4,2,"#d9482f")+[[118,164,3],[130,170,2.5],[108,171,2]].map(a=>ci(...a,"#7c9a72")).join(""),
+ robo:rc(46,64,68,110,7,W)+rc(46,64,68,30,7,"#dcd8cd")+rc(58,75,18,5,2.5,G)+ci(100,78,4,"#5f7fb5")+sh("M46 128H114V174H46Z")+rc(66,128,28,14,5,G)+rc(20,138,120,32,14,K)+rc(20,152,120,5,0,"#565b63")+ci(80,148,3,"#8fd0a8")+rc(34,168,16,8,3,"#22252a")+rc(110,168,16,8,3,"#22252a"),
+ food:[[58,96,-30,"#4f8a5b"],[76,92,-6,"#7db46c"],[98,96,24,"#4f8a5b"]].map(([x,y,a,c])=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 6C-22-8-20-36 0-48C20-36 22-8 0 6Z" fill="${c}"/><path d="M0 2V-38M0-10l-9-9M0-10l9-9M0-22l-7-7M0-22l7-7" stroke="#d9ecc9" stroke-width="2.5" fill="none"/></g>`).join("")+`<path d="M108 98L122 60L130 66L118 100Z" fill="#e5862c"/>`+ln("M126 62L132 48M126 62L122 46","#4f8a5b",4)+rc(36,90,88,86,11,W)+rc(32,86,96,14,6,"#dcd8cd")+rc(58,116,44,20,5,K)+ci(70,126,3.5,"#8fd0a8")+rc(80,123,14,5,2.5,G)+sh("M36 160H124V165Q124 176 113 176H47Q36 176 36 165Z"),
+ hood:rc(62,14,36,62,2,"#aab3b9")+`<path d="M62 74H98L138 112H22Z" fill="#cfd5d8"/>`+rc(20,110,120,15,3,G)+ci(50,118,3.5,"#fbe7a1")+ci(110,118,3.5,"#fbe7a1")+ln("M66 146q-5-6 0-12M80 146q-5-6 0-12M94 146q-5-6 0-12",W,4)+rc(50,152,60,20,5,"#d9482f")+rc(108,155,34,6,3,K)+rc(30,171,100,5,2,K),
+ window:rc(30,48,100,112,4,W)+rc(39,57,38,94,1,"#9cc9df")+rc(83,57,38,94,1,"#9cc9df")+ln("M46 82L64 64M46 98L72 72M92 82L110 64",W,4)+rc(22,158,116,14,3,"#e2ddd0"),
+ bucket:ln("M44 104Q80 34 116 104",G,5)+ci(62,98,13,W)+ci(82,92,15,W)+ci(100,99,11,W)+`<path d="M38 102H122L112 176H48Z" fill="#5f8fb5"/>`+rc(34,98,92,12,5,"#7ba8ca")+sh("M44 150H116L112 176H48Z"),
+};
+OBJ.box=`<path d="M30 96H130V176H30Z" fill="#c99a63"/>`+`<path d="M30 96L46 74H114L130 96Z" fill="#dcb47f"/>`+rc(72,74,16,48,0,"#efd9b4")+sh("M30 160H130V176H30Z");
+const PICS = {
+  window:{bg:"#dcebf2", emoji:"🪟", name:"창문"},
+  bucket:{bg:"#f1e8d8", emoji:"🪣", name:"양동이"},
+  box:{bg:"#e6ece0", emoji:"📦", name:"상자"},
+  bath:{bg:"#dcebf2", emoji:"🛁", name:"욕조"},
+  pot:{bg:"#f6e0d7", emoji:"🍳", name:"냄비"},
+  dish:{bg:"#e2e6f1", emoji:"🍽️", name:"식기세척기"},
+  quilt:{bg:"#f6e4e7", emoji:"🛏️", name:"이불"},
+  sponge:{bg:"#f6eed0", emoji:"🧽", name:"수세미"},
+  wash:{bg:"#ece8de", emoji:"🧺", name:"세탁기"},
+  vac:{bg:"#e0eadc", emoji:"🧹", name:"청소기"},
+  robo:{bg:"#e0e4ec", emoji:"🤖", name:"로봇청소기"},
+  food:{bg:"#e3edda", emoji:"🥬", name:"음식물처리기"},
+  hood:{bg:"#e8eaeb", emoji:"🫧", name:"후드"},
+};
+function plantSvg(p){ // 실제 앱에서는 찍은 사진이 들어갈 자리
+  const leaf=(x,y,r,s,c,v="")=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C-15-12-15-36 0-52C15-36 15-12 0 0Z" fill="${c}"/>${v}</g>`;
+  const vein=c=>`<path d="M0-3V-46M0-14l-7-7M0-14l7-7M0-26l-7-7M0-26l7-7" stroke="${c}" stroke-width="2" fill="none"/>`;
+  let g="",pot="#c9714a";
+  if(p.k==="croton"){[[-62,.95,"#d9482f"],[-38,1.25,"#e59a2c"],[-14,1.5,"#2f6b3a"],[14,1.55,"#d9482f"],[38,1.25,"#2f6b3a"],[62,.95,"#e59a2c"]].forEach(a=>g+=leaf(80,142,a[0],a[1],a[2],vein("#f8d65a")))}
+  if(p.k==="olive"){pot="#f7f5f0";g=`<path d="M80 145C78 115 82 90 80 40M80 105L55 72M80 95L108 62" stroke="#8a7358" stroke-width="4" fill="none"/>`;
+    [[80,44,0],[80,58,-55],[80,62,55],[80,78,-60],[80,80,60],[56,74,-15],[62,82,-85],[66,87,20],[56,74,-70],[107,64,20],[100,71,-15],[95,78,85],[107,64,75]].forEach(a=>g+=leaf(a[0],a[1],a[2],.5,a[2]>0?"#6f8f63":"#8fa983"))}
+  if(p.k==="pepe"){pot="#f7f5f0";[[52,112,-20],[108,112,20],[80,86,0],[62,134,-35],[98,134,35]].forEach(([x,y,r])=>g+=`<path d="M80 150L${x} ${y}" stroke="#a5463c" stroke-width="3"/><g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="20" ry="24" fill="#2f7a4b"/><path d="M0-22V22M-10-18Q-17 0-9 19M10-18Q17 0 9 19" stroke="#cfe6cf" stroke-width="3.5" fill="none"/></g>`)}
+  if(p.k==="mon"){pot="#3c3f44";[[46,84,-28,.95],[114,80,26,1],[80,56,0,1.1],[56,126,-55,.7],[106,126,55,.7]].forEach(([x,y,r,s])=>g+=`<path d="M80 150Q80 110 ${x} ${y}" stroke="#3f7a48" stroke-width="3.5" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 26C-24 26-30 4-22-10C-16-22-6-24 0-32C6-24 16-22 22-10C30 4 24 26 0 26Z" fill="#2c6e42"/><path d="M-30-4L-9 0M-29 11L-9 9M30-4L9 0M29 11L9 9" stroke="${p.bg}" stroke-width="4.5"/><path d="M0-26V24" stroke="#6fa577" stroke-width="2"/></g>`)}
+  return `<svg viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="200" fill="${p.bg}"/><rect y="176" width="160" height="24" fill="rgba(0,0,0,.07)"/>${g}<path d="M52 142H108L102 184H58Z" fill="${pot}"/><rect x="49" y="138" width="62" height="9" rx="1.5" fill="${pot}"/><rect x="49" y="145" width="62" height="3" fill="rgba(0,0,0,.12)"/></svg>`;
+}
+const bare = k => `<svg viewBox="14 32 132 144" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${OBJ[k]}</svg>`;
+const chorePic = k => `<svg viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="200" fill="${PICS[k].bg}"/><rect y="176" width="160" height="24" fill="rgba(0,0,0,.07)"/>${OBJ[k]}</svg>`;
+// a user-added chore: the picture they chose, else a guess from its name or old emoji
+function picKey(v){
+  if (Object.hasOwn(PICS, v.pic||"")) return v.pic;
+  const n = String(v.name||"");
+  const hit = [[/후드|환풍/,"hood"],[/이불|침구|베개/,"quilt"],[/수세미|행주/,"sponge"],[/창문|창틀|유리/,"window"],[/화장실|욕실|샤워/,"bath"],[/빨래|세탁|건조기/,"wash"],[/식세기|식기/,"dish"],[/음식물/,"food"],[/로봇|로보/,"robo"],[/청소기/,"vac"],[/인덕션|가스/,"pot"],[/걸레|바닥/,"bucket"]].find(([re]) => re.test(n));
+  return hit?.[1] || Object.keys(PICS).find(k => PICS[k].emoji===v.emoji) || "box";
+}
+// the plant's own photo; a drawing stands in until one is taken
+function plantPic(p){
+  if (/^data:image\//.test(p.thumb||"")) return `<img src="${esc(p.thumb)}" alt="">`;
+  const n = `${p.name||""} ${p.species||""}`;
+  const [k,bg] = /크로톤/.test(n) ? ["croton","#f3dcc6"] : /올리브/.test(n) ? ["olive","#dfe6da"] : /몬스테라/.test(n) ? ["mon","#ece6d8"] : ["pepe","#d5e6ee"];
+  return plantSvg({k,bg});
+}
+
 /* ---------- chore definitions ---------- */
 const CHORES = [
-  {key:"vacuum", emoji:"🧹", name:"청소기 + 먼지털기", schedule:"wedwkd",
+  {key:"vacuum", pic:"vac", emoji:"🧹", name:"청소기 + 먼지털기", schedule:"wedwkd",
    steps:["바닥 전체 청소기","선반·TV·창틀·조명 먼지털기","주말엔 침구·러그 털기 추가"],
    tip:"먼지는 위에서 아래로. 먼지털기를 먼저 하고 청소기를 마지막에 돌리면 두 번 일하지 않아요."},
-  {key:"bathroom", emoji:"🛁", name:"화장실 청소", weeks:1,
+  {key:"bathroom", pic:"bath", emoji:"🛁", name:"화장실 청소", weeks:1,
    steps:["변기 안팎·세면대","샤워부스·타일 물때","배수구 머리카락 제거","거울·수전 물얼룩"],
    tip:"샤워 후 스퀴지로 물기만 걷어도 물때와 곰팡이가 확 줄어 주말 청소가 짧아져요."},
-  {key:"induction", emoji:"🍳", name:"인덕션 청소", weeks:1,
+  {key:"induction", pic:"pot", emoji:"🍳", name:"인덕션 청소", weeks:1,
    steps:["상판 전용 크리너로 닦기","눌어붙은 자국은 스크래퍼로","테두리·조작부 기름때"],
    tip:"평소엔 요리 후 상판이 식으면 젖은 행주로 한 번 닦기. 주말엔 크리너로 마무리."},
-  {key:"washer", emoji:"🧺", name:"세탁건조기 관리", weeks:2,
+  {key:"washer", pic:"wash", emoji:"🧺", name:"세탁건조기 관리", weeks:2,
    steps:["세탁기 배수필터 청소","세제·섬유유연제 투입구 세척","고무패킹 물기·곰팡이 닦기","건조기 콘덴서/필터박스 먼지 제거","4주에 한 번은 통세척 코스"],
    tip:"건조기 먼지필터는 매번 사용 후 비우기. 세탁 후 문을 열어두면 냄새가 덜 나요."},
-  {key:"dishwasher", emoji:"🍽️", name:"식세기 관리", weeks:2,
+  {key:"dishwasher", pic:"dish", emoji:"🍽️", name:"식세기 관리", weeks:2,
    steps:["하단 필터 분리 세척","분사 노즐 막힘 확인","문 고무패킹 닦기","린스·소금 잔량 확인","4주에 한 번 세척제 넣고 빈 통 고온 코스"],
    tip:"그릇 넣기 전 큰 찌꺼기만 털어도 필터 청소가 훨씬 쉬워요."},
-  {key:"food", emoji:"🥬", name:"음식물처리기 관리", weeks:1,
+  {key:"food", pic:"food", emoji:"🥬", name:"음식물처리기 관리", weeks:1,
    steps:["내부 잔여물·건조물 비우기","뚜껑 패킹과 테두리 닦기","냄새가 나면 카본필터 상태 확인","필터 교체일 확인 (보통 3~6개월)"],
    tip:"닭뼈·씨앗·섬유질 많은 껍질은 고장 원인이 되니 따로 버리세요."},
-  {key:"roborock", emoji:"🤖", name:"로보락 관리", weeks:2,
+  {key:"roborock", pic:"robo", emoji:"🤖", name:"로보락 관리", weeks:2,
    steps:["먼지통 비우고 필터 털기","메인·사이드 브러시 머리카락 제거","물걸레 패드 세척·건조","청수통·오수통 세척","절벽·라이다 센서, 충전 단자 닦기"],
    tip:"주말에 먼저 관리하고 나서 수요일 청소에 돌리면 흡입력이 유지돼요."},
 ];
 const PLANT_KEY = "plants";
-const EMOJI_PICKS = ["✨","🧽","🪟","🛏️","🧊","🗑️","👕","🚿","🪣","🧴","🐾","🚗"];
 // built-in chores + ones the user added (stored in chores/<id> with custom:true)
 function allChores(){
   const custom = Object.entries(state.chores).filter(([,v]) => v.custom).map(([k,v]) => ({
-    key:k, custom:true, name:String(v.name||"새 살림"), emoji:String(v.emoji||"✨"), weeks:Number(v.weeks)||1,
+    key:k, custom:true, name:String(v.name||"새 살림"), emoji:String(v.emoji||"✨"), pic:picKey(v), weeks:Number(v.weeks)||1,
     steps:Array.isArray(v.steps) ? v.steps.map(String) : [], tip:"", created:String(v.created||"")
   })).sort((a,b) => a.created.localeCompare(b.created));
   return [...CHORES, ...custom];
 }
-const firstGrapheme = s => { try { return [...new Intl.Segmenter("ko",{granularity:"grapheme"}).segment(s)][0]?.segment || ""; } catch { return [...s][0] || ""; } };
 const WD = ["일","월","화","수","목","금","토"];
 
 /* ---------- date helpers ---------- */
@@ -382,150 +456,82 @@ async function waterPlant(id, dateStr){
   if (await writeDoc("plants/"+id, {lastWatered: hist[0], waterHistory: hist}, "update")) toast(`${p.name}에 물 준 날을 기록했어요`);
 }
 
+async function unwaterPlant(id){
+  const p = state.plants.find(x=>x.id===id); if (!p) return;
+  const hist = (p.waterHistory||[]).slice(1), patch = {lastWatered: hist[0]||null, waterHistory: hist};
+  Object.assign(p, patch); render();
+  if (await writeDoc("plants/"+id, patch, "update")) toast("마지막 물 준 기록을 지웠어요");
+}
+
 /* ---------- rendering ---------- */
-function choreRow(def, opts={}){
-  const {last, weeks, due, st} = choreInfo(def);
-  const period = def.schedule==="wedwkd" ? "매주 수요일 · 주말" : `${weeks}주마다 · 주말`;
-  const lastTxt = last ? `마지막 ${fmt(parse(last))}` : "아직 기록 없음";
-  const dueTxt = due ? `다음 ${fmt(due)}` : "한 날을 기록하면 다음 날짜가 계산돼요";
-  const weekOpts = def.schedule==="wedwkd" ? "" :
-    `<label class="inline" for="wk-${def.key}">주기 <select id="wk-${def.key}" data-act="weeks" data-key="${def.key}">${[1,2,3,4,6,8].map(n=>`<option value="${n}" ${n===weeks?"selected":""}>${n}주</option>`).join("")}</select></label>`;
-  return `<div class="row is-${st.cls}">
-    <div class="name"><span class="emo" aria-hidden="true">${def.emoji}</span>${esc(def.name)}<span class="stamp s-${st.cls}">${st.label}</span></div>
-    <div class="meta">${period} · ${lastTxt} · ${dueTxt}</div>
-    <div class="actions"><button class="primary" data-act="done" data-key="${def.key}">완료</button></div>
-    <details class="more" ${opts.open?"open":""}><summary>할 일 · 기록</summary>
-      <div class="detail">
-        <ul>${def.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-        <div class="note">${esc(def.tip)}</div>
-        <div class="ctrls">
-          <label class="inline" for="dt-${def.key}">다른 날짜로 기록 <input type="date" id="dt-${def.key}" max="${ymd(today())}"></label>
-          <button data-act="doneOn" data-key="${def.key}">기록</button>
-          ${weekOpts}
-          ${last?`<button class="ghost" data-act="undo" data-key="${def.key}">마지막 기록 취소</button>`:""}
-          ${def.custom?`<button class="ghost danger" data-act="askDelChore" data-key="${def.key}">살림 삭제</button>
-            <span class="ctrls" id="delc-${def.key}" hidden><span class="note">기록까지 모두 지워져요. 되돌릴 수 없어요.</span><button class="danger" data-act="delChore" data-key="${def.key}">삭제</button></span>`:""}
-        </div>
-        ${(state.chores[def.key]?.history||[]).length ? `<div class="hist">최근: ${(state.chores[def.key].history).slice(0,8).map(d=>fmt(parse(d))).join(" · ")}</div>`:""}
-      </div>
-    </details>
-  </div>`;
+const ICON_OK = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+const fmtL = d => `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+const statusText = i => i.st.cls==="none" ? "아직 기록이 없어요" : i.st.cls==="over" ? `${diffDays(i.due,today())}일 지났어요` : i.st.cls==="due" ? "할 차례예요" : fmtL(i.due);
+const isNow = i => i.st.cls==="over" || i.st.cls==="due";
+const tile = (i, cls="") => `<span class="tile ${cls}">${i.kind==="chore" ? chorePic(i.def.pic) : plantPic(i.p)}</span>`;
+// last day of the upcoming weekend (this Sunday, or next Sunday when today is Sunday)
+function horizon(){ const t = today(), sun = addDays(satOfWeek(t),1); return diffDays(t,sun)===0 ? addDays(sun,7) : sun; }
+function choreItem(def){
+  const i = choreInfo(def), h = state.chores[def.key]?.history || [];
+  return {kind:"chore", def, id:def.key, name:def.name, label:def.name, per:def.schedule==="wedwkd" ? "수요일 · 주말" : `${i.weeks}주마다`,
+    doneToday: i.last===ymd(today()), prevDue: nextDue(def, h[1], i.weeks), ...i};
 }
-function plantTodayRow(p){
-  const {due, st} = plantInfo(p);
-  return `<div class="row is-${st.cls}">
-    <div class="name"><span class="emo" aria-hidden="true">💧</span>${esc(p.name)} 물주기<span class="stamp s-${st.cls}">${st.label}</span></div>
-    <div class="meta">${p.waterWeeks||1}주마다 · ${p.lastWatered?`마지막 ${fmt(parse(p.lastWatered))}`:"기록 없음"}${due?` · 다음 ${fmt(due)}`:""}</div>
-    <div class="actions"><button class="leaf" data-act="water" data-id="${p.id}">물 줬어요</button></div>
-  </div>`;
+function plantItem(p){
+  const w = p.waterWeeks||1, prev = (p.waterHistory||[])[1];
+  return {kind:"plant", p, id:p.id, name:p.name, label:p.name+" 물 주기", per:`${w}주마다`, last:p.lastWatered, weeks:w,
+    doneToday: p.lastWatered===ymd(today()), prevDue: prev ? weekendDue(addDays(parse(prev),7*w)) : null, ...plantInfo(p)};
 }
+const openAttrs = i => `data-act="${i.kind==="chore"?"openChore":"openPlant"}" data-id="${esc(i.id)}"`;
 
-function renderToday(){
-  const items = [
-    ...allChores().map(def => ({kind:"chore", def, ...choreInfo(def)})),
-    ...state.plants.map(p => ({kind:"plant", p, ...plantInfo(p)})),
-  ];
-  const rank = {over:0, due:1, none:2, ok:3};
-  const now = items.filter(i => i.st.cls==="over" || i.st.cls==="due").sort((a,b)=>rank[a.st.cls]-rank[b.st.cls]);
+function renderToday(items){
+  const t = today(), end = horizon();
+  const left = items.filter(isNow);
+  const sortDue = i => (i.doneToday ? i.prevDue : i.due)?.getTime() ?? Infinity;
+  const now = [...left, ...items.filter(i => i.doneToday && !isNow(i))].sort((a,b) => (sortDue(a)-sortDue(b)) || 0);
+  const soon = items.filter(i => i.st.cls==="ok" && diffDays(i.due,end)>=0).sort((a,b)=>a.due-b.due);
   const none = items.filter(i => i.st.cls==="none");
-  const t = today(); const sat = satOfWeek(t); const nextSat = diffDays(t,sat) < 0 ? addDays(sat,7) : sat;
-  const soon = items.filter(i => i.st.cls==="ok" && diffDays(i.due, addDays(nextSat,1)) >= 0)
-                    .sort((a,b)=>a.due-b.due);
-  const row = i => i.kind==="chore" ? choreRow(i.def) : plantTodayRow(i.p);
-
-  // week strip Mon..Sun
   const mon = addDays(t, -((t.getDay()+6)%7));
-  const days = [...Array(7)].map((_,i)=>addDays(mon,i));
-  const strip = days.map(d => {
-    const names = items.filter(i => i.due && ymd(i.due)===ymd(d)).map(i => i.kind==="chore" ? {e:i.def.emoji, n:i.def.name} : {e:"💧", n:i.p.name+" 물주기"});
-    const wk = d.getDay()===0 || d.getDay()===6;
-    return `<div class="day ${wk?"weekend":""} ${ymd(d)===ymd(t)?"today":""}"><b>${WD[d.getDay()]} ${d.getDate()}</b>${names.length?`<div class="emos">${names.map(x=>`<span role="img" title="${esc(x.n)}" aria-label="${esc(x.n)}">${x.e}</span>`).join("")}</div>`:""}</div>`;
-  }).join("");
-
+  const strip = [...Array(7)].map((_,k)=>addDays(mon,k)).map(d => `<div class="${ymd(d)===ymd(t)?"now":""}">${WD[d.getDay()]}<b>${d.getDate()}</b>${items.filter(i=>i.due && ymd(i.due)===ymd(d)).map(i=>`<span class="tile" role="img" aria-label="${esc(i.label)}">${i.kind==="chore"?chorePic(i.def.pic):plantPic(i.p)}</span>`).join("")}</div>`).join("");
+  const row = i => { const done = i.doneToday && !isNow(i);
+    return `<div class="row ${done?"done":""}"><button class="open" ${openAttrs(i)}>${tile(i)}<span><span class="nm">${esc(i.label)}</span><span class="sub">${done ? "오늘 했어요" : `<b>${statusText(i)}</b> · ${i.per}`}</span></span></button><button class="check" data-act="toggle" data-kind="${i.kind}" data-id="${esc(i.id)}" aria-pressed="${done}" aria-label="${esc(i.label)} 했어요"><i>${ICON_OK}</i></button></div>`; };
+  const line = i => `<div class="row"><button class="open" ${openAttrs(i)}>${tile(i)}<span class="nm" style="flex:1">${esc(i.label)}</span><span class="when">${i.due ? fmtL(i.due) : ""}</span></button></div>`;
   $("#view-today").innerHTML = `
-    <h2>지금 할 일<small>${now.length}개</small></h2>
-    ${now.length ? `<div class="list">${now.map(row).join("")}</div>` : `<div class="empty">지금 해야 할 일이 없어요. 다음 예정은 아래에서 확인하세요.</div>`}
-    <h2>이번 주</h2>
-    <div class="week">${strip}</div>
-    ${soon.length ? `<h2>이번 주말까지 예정</h2><div class="list">${soon.map(row).join("")}</div>`:""}
-    ${none.length ? `<h2>처음 시작하기<small>마지막으로 한 날을 기록해 주세요</small></h2>
-      <p class="note">각 항목의 ‘할 일 · 기록’을 열고 마지막으로 한 날짜를 넣으면 다음 날짜가 계산돼요. 오늘 했다면 ‘완료’를 누르세요.</p>
-      <div class="list">${none.map(row).join("")}</div>`:""}
-  `;
+    <p class="sum">${t.getMonth()+1}월 ${t.getDate()}일 ${WD[t.getDay()]}요일 · 지금 ${left.length}개 · 이어서 ${soon.length}개</p>
+    <div class="sec"><h2>지금 할 일<sup>${left.length}</sup></h2>${now.map(row).join("")}${left.length ? "" : `<p class="none">${now.length ? "오늘 할 일을 다 했어요." : "지금은 할 일이 없어요."}</p>`}</div>
+    <div class="sec"><h2>이번 주</h2><div class="week">${strip}</div></div>
+    ${soon.length ? `<div class="sec"><h2>이어서 할 일<sup>${soon.length}</sup></h2>${soon.map(line).join("")}</div>` : ""}
+    ${none.length ? `<div class="sec"><h2>처음 시작하기<sup>${none.length}</sup></h2><p class="note">눌러서 마지막으로 한 날을 넣으면 다음 날짜가 계산돼요.</p>${none.map(line).join("")}</div>` : ""}`;
 }
 
-function renderChores(){
-  $("#choresDyn").innerHTML = `
-    <h2>살림 주기표</h2>
-    <p class="note">주말에 몰아서 할 수 있게 모든 주기를 주 단위로 맞췄어요. 주말에 했으면 같은 요일로 다음 날짜가 잡히고, 평일에 했으면 그 주 토요일로 잡혀요. 주기는 항목마다 바꿀 수 있어요.</p>
-    <div class="list">${allChores().map(def=>choreRow(def)).join("")}</div>`;
-}
-function renderChoreForm(){
-  $("#choreFormWrap").innerHTML = `
-    <h2>새 살림 추가</h2>
-    <form class="form" id="choreForm">
-      <div class="two">
-        <label for="cf-name">이름<input type="text" id="cf-name" required maxlength="30" placeholder="창문 닦기, 침구 교체…"></label>
-        <label for="cf-weeks">주기<select id="cf-weeks">${[1,2,3,4,6,8].map(n=>`<option value="${n}">${n}주</option>`).join("")}</select></label>
-      </div>
-      <label for="cf-emoji">이모지 (직접 입력하거나 아래에서 고르세요)<input type="text" id="cf-emoji" value="✨" maxlength="8" style="width:5em;font-size:1.2rem"></label>
-      <div class="ctrls">${EMOJI_PICKS.map(e=>`<button type="button" class="ghost" data-act="pickEmoji" data-e="${e}" aria-label="${e} 고르기" style="font-size:1.2rem;padding:4px 6px">${e}</button>`).join("")}</div>
-      <label for="cf-steps">할 일 (한 줄에 하나씩, 선택)<textarea id="cf-steps" placeholder="창틀 먼지 닦기&#10;유리 세정제로 닦기"></textarea></label>
-      <label for="cf-last">마지막으로 한 날 (선택)<input type="date" id="cf-last" max="${ymd(today())}"></label>
-      <div class="ctrls"><button class="primary" type="submit">추가</button><span class="note">추가한 살림도 지금 할 일과 이번 주 달력에 나와요.</span></div>
-    </form>`;
-}
-function renderChoreNotes(){
-  $("#choreNotes").innerHTML = `
-    <h2>추천 주기 이유</h2>
-    <ul class="note">
-      <li><b>화장실·인덕션·음식물처리기 1주</b>: 물때, 눌어붙은 기름, 냄새는 일주일을 넘기면 지우기 어려워져요.</li>
-      <li><b>세탁건조기·식세기·로보락 2주</b>: 필터와 브러시 위주 관리라 격주면 충분하고, 통세척은 4주마다 같이 하면 돼요.</li>
-      <li><b>식물</b>: 종류마다 달라서 식물 메뉴에서 하나씩 정하고, 사진 진단 결과에 맞춰 조정해요.</li>
-    </ul>`;
+/* 살림: 때가 가까울수록 윗칸, 주기가 길수록 큰 물건 */
+const OBJ_W = {1:58,2:64,3:68,4:72,6:78,8:82};
+function renderChores(items){
+  const end = horizon(), sunday = today().getDay()===0;
+  const byDue = (a,b) => (a.due||0)-(b.due||0);
+  const now = items.filter(isNow).sort(byDue);
+  const groups = [
+    ["지금", now, "지금은 할 살림이 없어요."],
+    [sunday ? "다음 주" : "이번 주", items.filter(i=>i.st.cls==="ok" && diffDays(i.due,end)>=0).sort(byDue)],
+    ["그다음", items.filter(i=>i.st.cls==="ok" && diffDays(i.due,end)<0).sort(byDue)],
+    ["아직 기록이 없어요", items.filter(i=>i.st.cls==="none")],
+  ];
+  const obj = i => `<button class="obj" ${openAttrs(i)} aria-label="${esc(i.name)}, ${statusText(i)}"><span class="stand"><span style="width:${OBJ_W[i.weeks]||58}px">${bare(i.def.pic)}</span></span><span class="on">${esc(i.name)}${i.st.cls==="over" ? `<b>${diffDays(i.due,today())}일 지남</b>` : ""}</span></button>`;
+  $("#view-chores").innerHTML = `<p class="sum">모두 ${items.length}개 · 할 차례 ${now.length}개 · ${groups[1][0]} ${groups[1][1].length}개</p>` +
+    groups.filter(g => g[1].length || g[2]).map(([t,g,empty]) => `<div class="sec"><h2>${t}<sup>${g.length}</sup></h2>${g.length ? `<div class="shelf">${g.map(obj).join("")}${'<span class="obj" aria-hidden="true"><span class="stand"></span></span>'.repeat((4-g.length%4)%4)}</div>` : `<p class="none">${empty}</p>`}</div>`).join("") +
+    `<div class="sec"><p class="cap">때가 되면 윗칸으로 올라와요. 큰 물건일수록 주기가 길어요.</p></div>`;
 }
 
-function renderPlants(){
-  const cards = state.plants.map(p => {
-    const {due, st} = plantInfo(p);
-    const lc = p.lastCheck;
-    return `<article class="plant">
-      <div class="ph">${p.thumb?`<img src="${p.thumb}" alt="${esc(p.name)} 사진">`:"🪴"}</div>
-      <div class="body">
-        <div class="name"><span class="emo" aria-hidden="true">🪴</span><b>${esc(p.name)}</b><span class="stamp s-${st.cls}">${st.label}</span></div>
-        <div class="note">${esc(p.species||"종류 미입력")}${p.location?` · ${esc(p.location)}`:""}</div>
-        <div class="note">물: ${p.waterWeeks||1}주마다 · ${p.lastWatered?`마지막 ${fmt(parse(p.lastWatered))}`:"기록 없음"}${due?` · 다음 ${fmt(due)}`:""}</div>
-        ${lc?`<div class="note">진단 ${fmt(parse(lc.date))}: <span class="stamp s-${lc.cls||"ok"}" style="margin-left:0">${esc(lc.status)}</span> ${esc(lc.summary||"")}</div>`:""}
-        <div class="ctrls">
-          <button class="leaf" data-act="water" data-id="${p.id}">물 줬어요</button>
-          <button class="primary" data-act="diagnose" data-id="${p.id}">사진 진단</button>
-          <button class="ghost" data-act="plantMore" data-id="${p.id}">기록·편집</button>
-        </div>
-      </div>
-    </article>`;
-  }).join("");
-  $("#view-plants").innerHTML = `
-    <h2>식물<small>${state.plants.length}개</small></h2>
-    ${state.plants.length ? `<div class="plants">${cards}</div>` :
-      `<div class="empty">아직 등록한 식물이 없어요. 아래에서 이름과 종류를 넣고 추가한 뒤, ‘사진 진단’으로 지금 상태를 찍어 보세요.</div>`}
-    <h2>식물 추가</h2>
-    <form class="form" id="plantForm">
-      <div class="two">
-        <label for="pf-name">이름 (예: 거실 몬스테라)<input type="text" id="pf-name" required maxlength="40"></label>
-        <label for="pf-species">종류 (모르면 비워두세요)<input type="text" id="pf-species" maxlength="40" placeholder="몬스테라, 스투키, 고무나무…"></label>
-      </div>
-      <div class="two">
-        <label for="pf-loc">놓인 곳<input type="text" id="pf-loc" maxlength="40" placeholder="남향 창가, 욕실…"></label>
-        <label for="pf-weeks">물주기 주기<select id="pf-weeks">${[1,2,3,4].map(n=>`<option value="${n}">${n}주</option>`).join("")}</select></label>
-      </div>
-      <label for="pf-last">마지막으로 물 준 날 (선택)<input type="date" id="pf-last" max="${ymd(today())}"></label>
-      <div class="ctrls"><button class="primary" type="submit">추가</button><span class="note">주기는 진단 결과를 보고 바꿀 수 있어요.</span></div>
-    </form>`;
+function renderPlants(items){
+  const L = [...items].sort((a,b)=>(a.due||0)-(b.due||0));
+  $("#view-plants").innerHTML = `<p class="sum">모두 ${L.length}개 · 물 줄 차례 ${L.filter(isNow).length}개</p>
+    <div class="sec">${L.length ? `<div class="plants">${L.map(i=>`<button class="plant" ${openAttrs(i)}><span class="photo">${plantPic(i.p)}</span><span class="nm">${esc(i.name)}</span><span class="sub">${i.st.cls==="over" ? `<b>물 줄 날이 ${diffDays(i.due,today())}일 지났어요</b>` : i.st.cls==="due" ? "<b>물 줄 차례예요</b>" : i.due ? `물 ${fmtL(i.due)}` : "물 준 기록이 없어요"}${i.p.location?`<br>${esc(i.p.location)}`:""}</span></button>`).join("")}</div>` : `<p class="none">아직 등록한 식물이 없어요.<br>위의 <b>＋</b>를 눌러 추가해 주세요.</p>`}</div>`;
 }
 
 function render(){
-  $("#todayLabel").textContent = `${today().getFullYear()}. ${fmt(today())}`;
-  renderToday(); renderChores(); renderPlants();
+  const c = allChores().map(choreItem), p = state.plants.map(plantItem), all = [...c, ...p];
+  renderToday(all); renderChores(c); renderPlants(p);
+  const n = {today:all.filter(isNow).length, chores:c.length, plants:p.length};
+  for (const k in n) $("#n-"+k).textContent = n[k] || "";
 }
 
 /* ---------- tabs ---------- */
@@ -533,44 +539,82 @@ function showTab(){
   const t = (location.hash||"#today").slice(1);
   const tab = ["today","chores","plants","settings"].includes(t) ? t : "today";
   for (const k of ["today","chores","plants","settings"]) $("#view-"+k).hidden = k!==tab;
+  $("#addBtn").hidden = tab==="settings"; scrollTo(0,0);
   document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.tab===tab ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
 }
 addEventListener("hashchange", showTab);
 
 /* ---------- overlay sheets ---------- */
 function openSheet(html){
-  $("#overlayRoot").innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  $("#overlayRoot .sheet").querySelector("button,input,select,textarea")?.focus();
+  const top = $("#overlayRoot .sheet")?.scrollTop;
+  $("#overlayRoot").innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grip-row"><span class="grip"></span><button class="close" data-act="closeSheet" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="stack">${html}</div></div></div>`;
+  document.body.classList.add("locked");
+  const sh = $("#overlayRoot .sheet"); if (top !== undefined) sh.style.animation = "none"; sh.focus({preventScroll:true});
 }
-const closeSheet = () => { $("#overlayRoot").innerHTML = ""; diag.abort?.abort(); };
+const closeSheet = () => { $("#overlayRoot").innerHTML = ""; document.body.classList.remove("locked"); diag.abort?.abort(); };
 addEventListener("keydown", e => { if (e.key==="Escape") closeSheet(); });
 
-function openPlantMore(id){
-  const p = state.plants.find(x=>x.id===id); if (!p) return;
-  const checks = state.checks.filter(c=>c.plantId===id).sort((a,b)=>(b.date+b.ts||"").localeCompare(a.date+a.ts||""));
+const weekOptions = (sel, list=[1,2,3,4,6,8]) => (list.includes(sel) || !sel ? list : [...list, sel].sort((a,b)=>a-b)).map(n=>`<option value="${n}" ${n===sel?"selected":""}>${n}주마다</option>`).join("");
+const picPicker = (sel, act) => `<div class="picks">${Object.entries(PICS).map(([k,v])=>`<button type="button" data-act="${act}" data-pic="${k}" aria-pressed="${k===sel}" aria-label="${v.name} 그림"><span class="tile">${chorePic(k)}</span></button>`).join("")}</div>`;
+
+function openChore(key){
+  const def = allChores().find(d=>d.key===key); if (!def) return;
+  const i = choreItem(def), hist = state.chores[key]?.history || [], k = esc(key);
   openSheet(`
-    <h3>${esc(p.name)}</h3>
-    <div class="form">
-      <div class="two">
-        <label for="pe-name">이름<input type="text" id="pe-name" value="${esc(p.name)}" maxlength="40"></label>
-        <label for="pe-species">종류<input type="text" id="pe-species" value="${esc(p.species||"")}" maxlength="40"></label>
-      </div>
-      <div class="two">
-        <label for="pe-loc">놓인 곳<input type="text" id="pe-loc" value="${esc(p.location||"")}" maxlength="40"></label>
-        <label for="pe-weeks">물주기 주기<select id="pe-weeks">${[1,2,3,4,6].map(n=>`<option value="${n}" ${n===(p.waterWeeks||1)?"selected":""}>${n}주</option>`).join("")}</select></label>
-      </div>
-      <label for="pe-water">물 준 날 기록<input type="date" id="pe-water" max="${ymd(today())}"></label>
-      <div class="ctrls">
-        <button class="primary" data-act="savePlant" data-id="${id}">저장</button>
-        <button data-act="closeSheet">닫기</button>
-        <button class="ghost danger" data-act="askDelete" data-id="${id}" style="margin-left:auto">식물 삭제</button>
-      </div>
-      <div id="delConfirm" hidden class="ctrls"><span class="note">진단 기록까지 모두 지워져요. 되돌릴 수 없어요.</span><button class="danger" data-act="deletePlant" data-id="${id}">삭제</button></div>
+    <div class="head">${tile(i)}<div><h3>${esc(i.name)}</h3><span class="chip">${i.per}</span><span class="chip">${statusText(i)}</span></div></div>
+    <div class="btns">
+      <button class="primary" data-act="done" data-key="${k}" ${i.doneToday?"disabled":""}>${i.doneToday?"오늘 기록했어요":"오늘 했어요"}</button>
+      <div class="two"><button class="ghost" data-act="reveal" data-target="bx-date" aria-expanded="false">다른 날에 했어요</button>${def.schedule==="wedwkd" ? "" : `<button class="ghost" data-act="reveal" data-target="bx-weeks" aria-expanded="false">주기 바꾸기</button>`}</div>
+      <div id="bx-date" class="inline" hidden><label class="field">한 날<input type="date" id="dt-on" max="${ymd(today())}"></label><button class="ghost" style="min-height:48px" data-act="doneOn" data-key="${k}">이날로 기록하기</button></div>
+      ${def.schedule==="wedwkd" ? "" : `<div id="bx-weeks" hidden><label class="field">주기<select data-act="weeks" data-key="${k}">${weekOptions(i.weeks)}</select></label></div>`}
     </div>
-    ${(p.waterHistory||[]).length?`<div class="hist">물 준 날: ${p.waterHistory.slice(0,10).map(d=>fmt(parse(d))).join(" · ")}</div>`:""}
-    <h3>진단 기록</h3>
-    ${checks.length ? `<div class="checklog">${checks.map(c=>`<div class="item">${c.thumb?`<img src="${c.thumb}" alt="">`:"<div></div>"}<div><b>${fmt(parse(c.date))}</b> <span class="stamp s-${c.result?.cls||"ok"}" style="margin-left:0">${esc(c.result?.status||"")}</span><br>${esc(c.result?.summary||"")}${c.result?.tips?.length?`<br><span class="note">${c.result.tips.map(esc).join(" / ")}</span>`:""}</div></div>`).join("")}</div>` : `<p class="note">아직 진단한 적이 없어요.</p>`}
-  `);
+    ${def.steps.length ? `<div><h4>할 일</h4><ul>${def.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+    ${def.tip ? `<div><h4>팁</h4><p class="body">${esc(def.tip)}</p></div>` : ""}
+    ${def.custom ? `<div><h4>그림</h4>${picPicker(def.pic,"setPic").replace('class="picks"',`class="picks" data-key="${k}"`)}</div>` : ""}
+    <div><h4>기록</h4>${hist.length ? `<p class="body">${hist.slice(0,8).map(d=>fmtL(parse(d))).join("<br>")}</p><button class="danger" data-act="undo" data-key="${k}">마지막 기록 지우기</button>` : `<p class="note">아직 기록이 없어요.</p>`}
+    ${def.custom ? `<div><button class="danger" data-act="reveal" data-target="bx-del" aria-expanded="false">이 살림 지우기</button><div id="bx-del" hidden><p class="note">기록까지 모두 지워져요. 되돌릴 수 없어요.</p><button class="danger" data-act="delChore" data-key="${k}"><b>모두 지우기</b></button></div></div>` : ""}</div>`);
+}
+
+function openAdd(){
+  if (location.hash==="#plants") return openSheet(`<form id="plantForm"><h3>식물 추가</h3>
+    <label class="field">이름<input type="text" id="pf-name" required maxlength="40" placeholder="거실 몬스테라"></label>
+    <label class="field">종류 (몰라도 괜찮아요)<input type="text" id="pf-species" maxlength="40" placeholder="몬스테라"></label>
+    <label class="field">놓인 곳<input type="text" id="pf-loc" maxlength="40" placeholder="남향 창가"></label>
+    <label class="field">물 주는 주기<select id="pf-weeks">${weekOptions(1,[1,2,3,4,6])}</select></label>
+    <label class="field">마지막으로 물 준 날 (선택)<input type="date" id="pf-last" max="${ymd(today())}"></label>
+    <button class="primary" type="submit">식물 추가하기</button></form>`);
+  openSheet(`<form id="choreForm"><h3>살림 추가</h3>
+    <div class="field">그림${picPicker("window","pick")}</div>
+    <label class="field">이름<input type="text" id="cf-name" required maxlength="30" placeholder="창문 닦기"></label>
+    <label class="field">주기<select id="cf-weeks">${weekOptions(1)}</select></label>
+    <label class="field">할 일 (선택)<textarea id="cf-steps" placeholder="한 줄에 하나씩 써요"></textarea></label>
+    <label class="field">마지막으로 한 날 (선택)<input type="date" id="cf-last" max="${ymd(today())}"></label>
+    <button class="primary" type="submit">살림 추가하기</button></form>`);
+}
+
+function openPlant(id){
+  const p = state.plants.find(x=>x.id===id); if (!p) return;
+  const i = plantItem(p), k = esc(id), lc = p.lastCheck;
+  const checks = state.checks.filter(c=>c.plantId===id).sort((a,b)=>(b.date+(b.ts||"")).localeCompare(a.date+(a.ts||"")));
+  openSheet(`
+    <div class="head">${tile(i,"pic")}<div><h3>${esc(p.name)}</h3><span class="chip">${i.per}</span><span class="chip">${isNow(i) ? "물 줄 차례예요" : statusText(i)}</span>${p.species||p.location ? `<p class="note">${[p.species,p.location].filter(Boolean).map(esc).join(" · ")}</p>` : ""}</div></div>
+    <div class="btns">
+      <button class="primary" data-act="water" data-id="${k}" ${i.doneToday?"disabled":""}>${i.doneToday?"오늘 기록했어요":"오늘 물 줬어요"}</button>
+      <div class="two"><button class="ghost" data-act="diagnose" data-id="${k}">사진으로 진단</button><button class="ghost" data-act="reveal" data-target="bx-date" aria-expanded="false">다른 날에 줬어요</button></div>
+      <div id="bx-date" class="inline" hidden><label class="field">물 준 날<input type="date" id="dt-on" max="${ymd(today())}"></label><button class="ghost" style="min-height:48px" data-act="waterOn" data-id="${k}">이날로 기록하기</button></div>
+    </div>
+    ${lc ? `<div><h4>지난 진단</h4><p class="body"><b>${esc(lc.status)}</b> · ${fmtL(parse(lc.date))}<br>${esc(lc.summary||"")}</p></div>` : ""}
+    <div><h4>물 준 날</h4>${(p.waterHistory||[]).length ? `<p class="body">${p.waterHistory.slice(0,8).map(d=>fmtL(parse(d))).join("<br>")}</p><button class="danger" data-act="unwater" data-id="${k}">마지막 기록 지우기</button>` : `<p class="note">아직 기록이 없어요.</p>`}</div>
+    ${checks.length ? `<div><h4>진단 기록</h4>${checks.map(c=>`<div class="log"><span class="tile">${plantPic({...p,thumb:c.thumb})}</span><div><b>${esc(c.result?.status||"")}</b> · ${fmtL(parse(c.date))}<br>${esc(c.result?.summary||"")}${c.result?.tips?.length?`<ul>${c.result.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div></div>`).join("")}</div>` : ""}
+    <div><button class="ghost" data-act="reveal" data-target="bx-edit" aria-expanded="false">정보 고치기</button>
+      <div id="bx-edit" hidden><div class="stack" style="padding-top:18px">
+        <label class="field">이름<input type="text" id="pe-name" value="${esc(p.name)}" maxlength="40"></label>
+        <label class="field">종류<input type="text" id="pe-species" value="${esc(p.species||"")}" maxlength="40"></label>
+        <label class="field">놓인 곳<input type="text" id="pe-loc" value="${esc(p.location||"")}" maxlength="40"></label>
+        <label class="field">물 주는 주기<select id="pe-weeks">${weekOptions(p.waterWeeks||1,[1,2,3,4,6])}</select></label>
+        <button class="ghost" data-act="savePlant" data-id="${k}">고친 내용 저장하기</button>
+        <div><button class="danger" data-act="reveal" data-target="bx-del" aria-expanded="false">이 식물 지우기</button><div id="bx-del" hidden><p class="note">진단 기록까지 모두 지워져요. 되돌릴 수 없어요.</p><button class="danger" data-act="deletePlant" data-id="${k}"><b>모두 지우기</b></button></div></div>
+      </div></div></div>`);
 }
 
 /* ---------- diagnosis ---------- */
@@ -581,18 +625,13 @@ function openDiagnose(id){
   Object.assign(diag, {plantId:id, blob:null, thumb:null, result:null});
   const unavailable = !serverCfg() ? "서버에 연결해야 사진 진단을 쓸 수 있어요. ‘설정’ 탭에서 연결해 주세요." : "";
   openSheet(`
-    <h3>${esc(p.name)} 상태 진단</h3>
-    <p class="note">잎 전체와 화분·흙이 보이게 찍어 주세요. 문제가 있는 잎은 한 장 더 가까이 찍어도 좋아요.</p>
+    <div><h3>${esc(p.name)} 진단</h3><p class="note" style="margin-top:6px">잎 전체와 화분, 흙이 보이게 찍어 주세요.</p></div>
     ${unavailable?`<div class="banner">${unavailable}</div>`:""}
-    <label class="btn" for="dg-file" style="align-self:flex-start">사진 찍기 / 고르기</label>
+    <label class="ghost" for="dg-file">사진 찍기 / 고르기</label>
     <input type="file" id="dg-file" accept="image/*" capture="environment" hidden>
     <img id="dg-prev" class="preview" alt="선택한 사진" hidden>
-    <label for="dg-note" class="note">요즘 보이는 증상이 있으면 적어 주세요 (선택)</label>
-    <textarea id="dg-note" placeholder="예: 아래쪽 잎이 노래져요, 흙이 일주일째 축축해요"></textarea>
-    <div class="ctrls">
-      <button class="primary" id="dg-go" data-act="runDiag" ${unavailable?"disabled":""} disabled>진단하기</button>
-      <button data-act="closeSheet">닫기</button>
-    </div>
+    <label class="field">요즘 보이는 증상 (선택)<textarea id="dg-note" placeholder="예: 아래쪽 잎이 노래져요"></textarea></label>
+    <button class="primary" id="dg-go" data-act="runDiag" disabled>사진 진단하기</button>
     <div id="dg-out"></div>
   `);
 }
@@ -618,7 +657,7 @@ const STATUS_CLS = {"좋음":"ok","주의":"due","나쁨":"over"};
 async function runDiag(){
   const p = state.plants.find(x=>x.id===diag.plantId); if (!p || !diag.blob) return;
   const out = $("#dg-out"); const go = $("#dg-go"); go.disabled = true;
-  out.innerHTML = `<div class="result"><p class="note">사진을 살펴보는 중이에요…</p></div>`;
+  out.innerHTML = `<p class="note" role="status">사진을 살펴보는 중이에요…</p>`;
   const prev = state.checks.filter(c=>c.plantId===p.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
   const note = $("#dg-note").value.trim();
   const prompt = `당신은 실내 식물 관리를 잘 아는 친절한 어시스턴트예요. 첨부한 사진은 사용자가 집에서 키우는 식물 한 그루예요. 사진을 보고 현재 상태를 진단하고, 사용자가 지금 어떤 행동을 하면 좋을지 자세히 알려주세요.
@@ -665,22 +704,17 @@ ${note ? `- 사용자가 적은 증상: ${note}` : ""}
       waterWeeks: [1,2,3,4].includes(Number(r?.waterWeeks)) ? Number(r.waterWeeks) : null,
     };
     diag.result = result;
-    out.innerHTML = `<div class="result">
-      <div><span class="stamp s-${result.cls}" style="margin-left:0">${esc(result.status)}</span> <b>${esc(result.species)}</b></div>
-      <p>${esc(result.summary)}</p>
-      <div class="verdict">
-        <div><b>${result.water.now?"지금 물 주기":"물은 아직"}</b>${esc(result.water.advice)}</div>
-        <div><b>${result.repot.needed?"분갈이 필요":"분갈이 불필요"}</b>${esc(result.repot.advice)}</div>
-      </div>
+    const change = result.waterWeeks && result.waterWeeks !== (p.waterWeeks||1);
+    go.hidden = true;
+    out.innerHTML = `<div class="stack">
+      <div><span class="chip">${esc(result.status)}</span>${result.species?`<span class="chip">${esc(result.species)}</span>`:""}<p class="body" style="margin-top:8px">${esc(result.summary)}</p></div>
+      <div><h4>${result.water.now?"지금 물을 주세요":"물은 아직이에요"}</h4><p class="body">${esc(result.water.advice)}</p></div>
+      <div><h4>${result.repot.needed?"분갈이가 필요해요":"분갈이는 아직 괜찮아요"}</h4><p class="body">${esc(result.repot.advice)}</p></div>
       ${result.issues.length?`<div><h4>보이는 문제</h4><ul>${result.issues.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`:""}
       ${result.tips.length?`<div><h4>이렇게 해 주세요</h4><ul>${result.tips.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`:""}
-      ${result.waterWeeks && result.waterWeeks !== (p.waterWeeks||1) ? `<p class="note">추천 물주기: ${result.waterWeeks}주마다 (지금 ${p.waterWeeks||1}주)</p>`:""}
-      <div class="ctrls">
-        <button class="primary" data-act="saveDiag" data-weeks="0">기록 저장</button>
-        ${result.waterWeeks && result.waterWeeks !== (p.waterWeeks||1) ? `<button data-act="saveDiag" data-weeks="${result.waterWeeks}">저장하고 주기 ${result.waterWeeks}주로</button>`:""}
-        ${!p.species && result.species ? `<span class="note">종류는 ‘${esc(result.species)}’(으)로 저장돼요</span>`:""}
-      </div>
-      <p class="note">사진 한 장으로 본 추정이에요. 흙을 손가락 두 마디 깊이로 찔러 직접 확인하면 더 정확해요.</p>
+      <div class="btns"><button class="primary" data-act="saveDiag" data-weeks="0">진단 기록 남기기</button>
+        ${change?`<button class="ghost" data-act="saveDiag" data-weeks="${result.waterWeeks}">남기고 물 주기도 ${result.waterWeeks}주로 바꾸기</button>`:""}</div>
+      <p class="note">${!p.species && result.species ? `종류는 ‘${esc(result.species)}’(으)로 저장돼요. `:""}사진 한 장으로 본 추정이에요. 흙을 손가락 두 마디 깊이로 찔러 직접 확인하면 더 정확해요.</p>
     </div>`;
   } catch(e){
     if (e?.code === "aborted") return;
@@ -711,28 +745,42 @@ document.addEventListener("click", async e => {
   const act = el.dataset.act;
   if (act==="closeBg"){ if (e.target===el) closeSheet(); return; }
   if (act==="closeSheet") return closeSheet();
-  if (act==="done") return markChore(el.dataset.key, ymd(today()));
-  if (act==="doneOn"){ const v = $("#dt-"+el.dataset.key).value; if (!v) return toast("날짜를 먼저 고르세요"); return markChore(el.dataset.key, v); }
-  if (act==="undo") return undoChore(el.dataset.key);
-  if (act==="water") return waterPlant(el.dataset.id, ymd(today()));
+  if (act==="add") return openAdd();
+  if (act==="openChore") return openChore(el.dataset.id);
+  if (act==="openPlant") return openPlant(el.dataset.id);
+  if (act==="reveal"){ const b = $("#"+el.dataset.target); b.hidden = !b.hidden; el.setAttribute("aria-expanded", String(!b.hidden)); return; }
+  if (act==="toggle"){
+    const {kind, id} = el.dataset, on = el.getAttribute("aria-pressed")==="true";
+    if (kind==="chore") return on ? undoChore(id) : markChore(id, ymd(today()));
+    return on ? unwaterPlant(id) : waterPlant(id, ymd(today()));
+  }
+  if (act==="pick"){ el.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b===el))); return; }
+  if (act==="setPic"){
+    const key = el.parentNode.dataset.key, pic = el.dataset.pic, cur = state.chores[key]; if (!cur) return;
+    const next = {...cur, pic, emoji:PICS[pic].emoji}; state.chores[key] = next; render(); openChore(key);
+    if (await writeDoc("chores/"+key, next)) toast("그림을 바꿨어요"); return;
+  }
+  if (act==="done"){ closeSheet(); return markChore(el.dataset.key, ymd(today())); }
+  if (act==="doneOn" || act==="waterOn"){
+    const v = $("#dt-on").value; if (!v) return toast("날짜를 먼저 골라 주세요");
+    if (v > ymd(today())) return toast("오늘까지만 기록할 수 있어요");
+    closeSheet(); return act==="doneOn" ? markChore(el.dataset.key, v) : waterPlant(el.dataset.id, v);
+  }
+  if (act==="undo") { closeSheet(); return undoChore(el.dataset.key); }
+  if (act==="unwater"){ closeSheet(); return unwaterPlant(el.dataset.id); }
+  if (act==="water"){ closeSheet(); return waterPlant(el.dataset.id, ymd(today())); }
   if (act==="diagnose") return openDiagnose(el.dataset.id);
-  if (act==="plantMore") return openPlantMore(el.dataset.id);
   if (act==="runDiag") return runDiag();
   if (act==="saveDiag") return saveDiag(Number(el.dataset.weeks));
-  if (act==="askDelete"){ $("#delConfirm").hidden = false; return; }
-  if (act==="pickEmoji"){ $("#cf-emoji").value = el.dataset.e; return; }
-  if (act==="askDelChore"){ $("#delc-"+el.dataset.key).hidden = false; return; }
   if (act==="delChore"){
     const key = el.dataset.key; const name = state.chores[key]?.name || "살림";
-    delete state.chores[key]; render();
+    delete state.chores[key]; render(); closeSheet();
     try { await state.db.doc("chores/"+key).delete(); toast(`${name}을(를) 삭제했어요`); } catch { toast("삭제하지 못했어요"); }
     return;
   }
   if (act==="savePlant"){
     const id = el.dataset.id; const p = state.plants.find(x=>x.id===id); if (!p) return;
     const patch = {name:$("#pe-name").value.trim()||p.name, species:$("#pe-species").value.trim(), location:$("#pe-loc").value.trim(), waterWeeks:Number($("#pe-weeks").value)};
-    const w = $("#pe-water").value;
-    if (w){ const hist=[w,...(p.waterHistory||[]).filter(d=>d!==w)].sort().reverse().slice(0,30); patch.waterHistory=hist; patch.lastWatered=hist[0]; }
     Object.assign(p, patch); render(); closeSheet();
     if (await writeDoc("plants/"+id, patch, "update")) toast("저장했어요");
     return;
@@ -747,13 +795,13 @@ document.addEventListener("click", async e => {
   }
 });
 document.addEventListener("change", async e => {
-  if (e.target.matches("[data-act=weeks]")) return setWeeks(e.target.dataset.key, e.target.value);
+  if (e.target.matches("[data-act=weeks]")) { setWeeks(e.target.dataset.key, e.target.value); return openChore(e.target.dataset.key); }
   if (e.target.id === "dg-file" && e.target.files?.[0]){
     try {
       const {blob, thumb} = await loadImage(e.target.files[0]);
       Object.assign(diag, {blob, thumb});
       const img = $("#dg-prev"); img.src = thumb; img.hidden = false;
-      if (serverCfg()) $("#dg-go").disabled = false;
+      $("#dg-go").hidden = false; $("#dg-out").innerHTML = ""; if (serverCfg()) $("#dg-go").disabled = false;
     } catch { toast("사진을 열 수 없어요. 다른 사진을 골라 주세요"); }
   }
 });
@@ -763,11 +811,12 @@ document.addEventListener("submit", async e => {
     const name = $("#cf-name").value.trim(); if (!name) return;
     if (!state.db) return toast("저장소에 연결되지 않아 추가할 수 없어요");
     const last = $("#cf-last").value;
-    const data = {custom:true, name, emoji:firstGrapheme($("#cf-emoji").value.trim()) || "✨",
+    const pic = $("#choreForm [data-pic][aria-pressed=true]")?.dataset.pic || "box";
+    const data = {custom:true, name, pic, emoji:PICS[pic].emoji,
                   weeks:Number($("#cf-weeks").value),
                   steps:$("#cf-steps").value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12),
                   history:last?[last]:[], created:new Date().toISOString()};
-    try { await state.db.collection("chores").add(data); toast(`${data.emoji} ${name}을(를) 추가했어요`); e.target.reset(); }
+    try { await state.db.collection("chores").add(data); closeSheet(); toast(`${name}을(를) 추가했어요`); }
     catch { toast("추가하지 못했어요"); }
     return;
   }
@@ -778,14 +827,15 @@ document.addEventListener("submit", async e => {
   const last = $("#pf-last").value;
   const data = {name, species:$("#pf-species").value.trim(), location:$("#pf-loc").value.trim(),
                 waterWeeks:Number($("#pf-weeks").value), lastWatered:last||null, waterHistory:last?[last]:[], created:new Date().toISOString()};
-  try { await state.db.collection("plants").add(data); toast(`${name}을(를) 추가했어요`); e.target.reset(); }
+  try { await state.db.collection("plants").add(data); closeSheet(); toast(`${name}을(를) 추가했어요`); }
   catch { toast("추가하지 못했어요"); }
 });
 
 /* ---------- settings: server connection + import ---------- */
 function renderServer(){
   const c = serverCfg(); const st = $("#srv-state");
-  st.textContent = c ? "· 연결됨" : "· 연결 안 됨"; st.style.color = c ? "var(--accent)" : "var(--over)";
+  st.textContent = c ? "· 연결됨" : "· 연결 안 됨"; st.style.color = "var(--read)";
+  $("#srv-save").className = c ? "ghost" : "primary"; if (!c) $("#srv-more").open = true;
   if (c && document.activeElement !== $("#srv-url")) $("#srv-url").value = c.url;
   $("#srv-off").hidden = !c;
   banner(c ? "" : "아직 서버에 연결하지 않아 기록이 이 기기에만 저장돼요. ‘설정’ 탭에서 연결해 주세요.");
@@ -801,7 +851,7 @@ $("#srv-save").onclick = async () => {
   try { await api("/api/data"); }
   catch(e){ try { prev ? localStorage.setItem(SRV, prev) : localStorage.removeItem(SRV); } catch {} st.textContent = e?.code==="unauthorized" ? "비밀번호가 맞지 않아요." : (e?.message || "연결하지 못했어요."); renderServer(); return; }
   $("#srv-pass").value = ""; st.textContent = "연결했어요. 기록을 불러오는 중…";
-  await loadRemote(true); renderServer(); renderPush(); st.textContent = "연결했어요.";
+  await loadRemote(true); renderServer(); renderPush(); $("#srv-more").open = false; st.textContent = "연결했어요.";
 };
 $("#srv-off").onclick = () => { try { localStorage.removeItem(SRV); } catch {} renderServer(); renderPush(); $("#srv-st").textContent = "연결을 끊었어요. 이 기기에 있는 기록은 그대로 남아 있어요."; };
 $("#imp-file").addEventListener("change", async e => {
@@ -840,8 +890,8 @@ async function renderPush(){
   on.hidden = false;
   const sub = await currentSub().catch(()=>null);
   const denied = Notification.permission === "denied";
-  st.textContent = sub ? "· 켜짐" : "· 꺼짐"; st.style.color = sub ? "var(--accent)" : "var(--muted)";
-  on.textContent = sub ? "알림 끄기" : "알림 켜기"; on.className = sub ? "" : "primary"; test.hidden = !sub;
+  st.textContent = sub ? "· 켜짐" : "· 꺼짐"; st.style.color = "var(--read)";
+  on.textContent = sub ? "알림 끄기" : "알림 켜기"; on.className = sub ? "ghost" : "primary"; test.hidden = !sub;
   note.textContent = denied ? "알림이 차단돼 있어요. 아이폰 설정 → 알림 → 환경부에서 허용해 주세요." : sub ? "이 기기로 알림이 와요." : "알림 켜기를 누르고 허용을 눌러 주세요.";
 }
 $("#push-on").onclick = async () => {
@@ -872,7 +922,7 @@ $("#push-test").onclick = async () => {
 };
 
 /* ---------- boot ---------- */
-renderChoreForm(); renderChoreNotes(); render(); showTab();
+render(); showTab();
 lsLoad();
 state.db = localDb; state.sample = serverSample; state.canImages = true;
 localDb.collection("chores").onSnapshot(s => { state.chores = Object.fromEntries(s.docs.map(d=>[d.id, {...d.data()}])); render(); });
