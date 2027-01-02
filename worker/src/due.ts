@@ -16,8 +16,6 @@ const dayNum = (s: string): number | null => {
   return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null;
 };
 const weekday = (d: number) => (d + 4) % 7; // 0=일 … 6=토
-const satOfWeek = (d: number) => d + (5 - ((weekday(d) + 6) % 7)); // 월요일 시작 주의 토요일
-const weekendDue = (d: number) => (weekday(d) === 0 || weekday(d) === 6 ? d : satOfWeek(d));
 
 export function kstToday(now = Date.now()): number {
   return Math.floor((now + 9 * 3600_000) / 864e5);
@@ -47,18 +45,18 @@ export function dueToday(docs: { id: string; data: unknown }[], today: number): 
     const weeks = Number(c?.weeks) || def.weeks;
     let due: number | null = null;
     if (def.schedule === "wedwkd") { for (let i = 1; i <= 7; i++) if ([3, 6].includes(weekday(last + i))) { due = last + i; break; } }
-    else due = weekendDue(last + 7 * weeks);
+    else due = last + 7 * weeks;
     add(def.emoji, def.name, due);
   }
   for (const c of Object.values(chores)) {
     if (!c.custom) continue;
     const last = lastOf(c); if (last === null) continue;
-    add(String(c.emoji || "✨"), String(c.name || "새 살림"), weekendDue(last + 7 * (Number(c.weeks) || 1)));
+    add(String(c.emoji || "✨"), String(c.name || "새 살림"), last + 7 * (Number(c.weeks) || 1));
   }
   for (const p of plants) {
     const last = typeof p.lastWatered === "string" ? dayNum(p.lastWatered) : null;
     if (last === null) continue;
-    add("💧", `${String(p.name || "식물")} 물 주기`, weekendDue(last + 7 * (Number(p.waterWeeks) || 1)));
+    add("💧", `${String(p.name || "식물")} 물 주기`, last + 7 * (Number(p.waterWeeks) || 1));
   }
   return out.sort((a, b) => b.overdue - a.overdue);
 }

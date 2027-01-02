@@ -368,8 +368,8 @@ const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); retu
 const diffDays = (a,b) => Math.round((parse(ymd(b)) - parse(ymd(a))) / 864e5); // b - a
 const today = () => parse(ymd(new Date()));
 const satOfWeek = d => { const off = (d.getDay()+6)%7; return addDays(d, 5-off); }; // Mon-start week
-// N weeks after a weekend day stays on that day; a weekday moves forward to that week's Saturday
-const weekendDue = raw => (raw.getDay()===0 || raw.getDay()===6) ? raw : satOfWeek(raw);
+// 마지막으로 한 날에서 정확히 N주 뒤. 요일을 옮기지 않는다.
+const dueAfter = (last, weeks) => addDays(last, 7*weeks);
 const fmt = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
 function rel(d){
   const n = diffDays(today(), d);
@@ -386,7 +386,7 @@ function nextDue(def, last, weeks){
   if (def.schedule === "wedwkd"){
     for (let i=1;i<=7;i++){ const d = addDays(l,i); if (d.getDay()===3 || d.getDay()===6) return d; }
   }
-  return weekendDue(addDays(l, 7*weeks));
+  return dueAfter(l, weeks);
 }
 function statusOf(due){
   if (!due) return {cls:"none", label:"기록 없음"};
@@ -407,7 +407,7 @@ function choreInfo(def){
   return {last, weeks, due, st: statusOf(due)};
 }
 function plantInfo(p){
-  const due = p.lastWatered ? weekendDue(addDays(parse(p.lastWatered), 7*(p.waterWeeks||1))) : null;
+  const due = p.lastWatered ? dueAfter(parse(p.lastWatered), p.waterWeeks||1) : null;
   return {due, st: statusOf(due)};
 }
 
@@ -479,7 +479,7 @@ function choreItem(def){
 function plantItem(p){
   const w = p.waterWeeks||1, prev = (p.waterHistory||[])[1];
   return {kind:"plant", p, id:p.id, name:p.name, label:p.name+" 물 주기", per:`${w}주마다`, last:p.lastWatered, weeks:w,
-    doneToday: p.lastWatered===ymd(today()), prevDue: prev ? weekendDue(addDays(parse(prev),7*w)) : null, ...plantInfo(p)};
+    doneToday: p.lastWatered===ymd(today()), prevDue: prev ? dueAfter(parse(prev), w) : null, ...plantInfo(p)};
 }
 const openAttrs = i => `data-act="${i.kind==="chore"?"openChore":"openPlant"}" data-id="${esc(i.id)}"`;
 
